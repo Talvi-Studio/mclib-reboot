@@ -70,6 +70,15 @@ public abstract class GenericNumberValue<T extends Number & Comparable<T>> exten
         this.saveLater();
     }
 
+    @Override
+    public void validateNetworkValue(GenericBaseValue<?> candidate)
+    {
+        super.validateNetworkValue(candidate);
+        T proposed = (T) candidate.getValue();
+        if (proposed == null || proposed.compareTo(this.min) < 0 || proposed.compareTo(this.max) > 0)
+            throw new IllegalArgumentException("Value outside server range");
+    }
+
     public T getMin()
     {
         return this.min;

@@ -1,7 +1,8 @@
 package mchorse.mclib.client.gui.utils.keys;
 
 import io.netty.buffer.ByteBuf;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraft.network.PacketBuffer;
+import io.netty.handler.codec.DecoderException;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -28,29 +29,36 @@ public class KeyParser
 
     public static IKey keyFromBytes(ByteBuf buffer)
     {
+        return readKey(buffer, 0, new int[]{0});
+    }
+
+    private static IKey readKey(ByteBuf buffer, int depth, int[] nodes)
+    {
+        if (depth > 32 || ++nodes[0] > 1024) throw new DecoderException("Key complexity limit");
         byte type = buffer.readByte();
 
         if (type == 0)
         {
-            return IKey.str(ByteBufUtils.readUTF8String(buffer));
+            return IKey.str(new PacketBuffer(buffer).readUtf(32767));
         }
         else if (type == 1)
         {
-            String key = ByteBufUtils.readUTF8String(buffer);
+            String key = new PacketBuffer(buffer).readUtf(32767);
             List<Object> args = new ArrayList<Object>();
 
-            for (int i = 0, c = buffer.readInt(); i < c; i++)
+            for (int i = 0, c = checkedCount(buffer.readInt()); i < c; i++)
             {
                 byte argType = buffer.readByte();
 
                 if (argType == 0)
                 {
-                    args.add(ByteBufUtils.readUTF8String(buffer));
+                    args.add(new PacketBuffer(buffer).readUtf(32767));
                 }
                 else if (argType == 1)
                 {
-                    args.add(keyFromBytes(buffer));
+                    args.add(readKey(buffer, depth + 1, nodes));
                 }
+                else throw new DecoderException("Invalid key argument type");
             }
 
             return args.isEmpty() ? IKey.lang(key) : IKey.format(key, args.toArray(new Object[args.size()]));
@@ -59,9 +67,9 @@ public class KeyParser
         {
             List<IKey> keys = new ArrayList<>();
 
-            for (int i = 0, c = buffer.readInt(); i < c; i++)
+            for (int i = 0, c = checkedCount(buffer.readInt()); i < c; i++)
             {
-                IKey key = keyFromBytes(buffer);
+                IKey key = readKey(buffer, depth + 1, nodes);
 
                 if (key != null)
                 {
@@ -72,22 +80,24 @@ public class KeyParser
             return IKey.comp(keys.toArray(new IKey[keys.size()]));
         }
 
-        return null;
+        throw new DecoderException("Invalid key type");
     }
+
+    private static int checkedCount(int count) { if(count < 0 || count > 1024) throw new DecoderException("Invalid key count"); return count; }
 
     public static void keyToBytes(ByteBuf buffer, IKey key)
     {
         if (key instanceof StringKey)
         {
             buffer.writeByte(0);
-            ByteBufUtils.writeUTF8String(buffer, ((StringKey) key).string);
+            new PacketBuffer(buffer).writeUtf( ((StringKey) key).string);
         }
         else if (key instanceof LangKey)
         {
             LangKey lang = (LangKey) key;
 
             buffer.writeByte(1);
-            ByteBufUtils.writeUTF8String(buffer, lang.key);
+            new PacketBuffer(buffer).writeUtf( lang.key);
             buffer.writeInt(lang.args.length);
 
             for (Object arg : lang.args)
@@ -95,7 +105,7 @@ public class KeyParser
                 if (arg instanceof String)
                 {
                     buffer.writeByte(0);
-                    ByteBufUtils.writeUTF8String(buffer, (String) arg);
+                    new PacketBuffer(buffer).writeUtf( (String) arg);
                 }
                 else if (arg instanceof IKey)
                 {
@@ -105,7 +115,7 @@ public class KeyParser
                 else
                 {
                     buffer.writeByte(0);
-                    ByteBufUtils.writeUTF8String(buffer, arg.toString());
+                    new PacketBuffer(buffer).writeUtf( arg.toString());
                 }
             }
         }

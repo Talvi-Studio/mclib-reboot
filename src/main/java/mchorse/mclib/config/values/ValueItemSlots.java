@@ -10,7 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.INBT;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.nbt.ListNBT;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraft.network.PacketBuffer;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -174,7 +174,7 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
 
         for (int i = 0; i < this.value.length; i++)
         {
-            if (!ItemStack.areItemStacksEqual(this.value[i], this.defaultValue[i]))
+            if (!ItemStack.matches(this.value[i], this.defaultValue[i]))
             {
                 return false;
             }
@@ -191,7 +191,7 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
     {
         for (int i = 0; i < this.value.length; i++)
         {
-            if (!ItemStack.areItemStacksEqual(this.value[i], this.defaultValue[i]))
+            if (!ItemStack.matches(this.value[i], this.defaultValue[i]))
             {
                 return true;
             }
@@ -229,19 +229,19 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
     @Override
     public void fromBytes(ByteBuf buffer)
     {
-        this.size = buffer.readInt();
+        this.size = mchorse.mclib.network.DecodeLimits.count(buffer, 1024);
 
         this.value = new ItemStack[this.size];
         this.defaultValue = new ItemStack[this.size];
 
         for (int i = 0; i < this.value.length; i++)
         {
-            this.value[i] = buffer.readBoolean() ? ByteBufUtils.readItemStack(buffer) : this.getNullElementValue();
+            this.value[i] = buffer.readBoolean() ? new PacketBuffer(buffer).readItem() : this.getNullElementValue();
         }
 
         for (int i = 0; i < this.defaultValue.length; i++)
         {
-            this.defaultValue[i] = buffer.readBoolean() ? ByteBufUtils.readItemStack(buffer) : this.getNullElementValue();
+            this.defaultValue[i] = buffer.readBoolean() ? new PacketBuffer(buffer).readItem() : this.getNullElementValue();
         }
     }
 
@@ -256,7 +256,7 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
 
             if (this.value[i] != null)
             {
-                ByteBufUtils.writeItemStack(buffer, this.value[i]);
+                new PacketBuffer(buffer).writeItem(this.value[i]);
             }
         }
 
@@ -266,7 +266,7 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
 
             if (this.defaultValue[i] != null)
             {
-                ByteBufUtils.writeItemStack(buffer, this.defaultValue[i]);
+                new PacketBuffer(buffer).writeItem(this.defaultValue[i]);
             }
         }
     }
@@ -274,13 +274,13 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
     @Override
     public void valueFromBytes(ByteBuf buffer)
     {
-        this.size = buffer.readInt();
+        this.size = mchorse.mclib.network.DecodeLimits.count(buffer, 1024);
 
         this.value = new ItemStack[this.size];
 
         for (int i = 0; i < this.value.length; i++)
         {
-            this.value[i] = buffer.readBoolean() ? ByteBufUtils.readItemStack(buffer) : this.getNullElementValue();
+            this.value[i] = buffer.readBoolean() ? new PacketBuffer(buffer).readItem() : this.getNullElementValue();
         }
     }
 
@@ -295,7 +295,7 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
 
             if (this.value[i] != null)
             {
-                ByteBufUtils.writeItemStack(buffer, this.value[i]);
+                new PacketBuffer(buffer).writeItem(this.value[i]);
             }
         }
     }
@@ -324,7 +324,7 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
 
             for (int i = 0; i < items.size() && i < this.value.length; i++)
             {
-                this.value[i] = new ItemStack(items.getCompound(i));
+                this.value[i] = ItemStack.of(items.getCompound(i));
             }
         }
     }
@@ -341,7 +341,7 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
 
             if (!stack.isEmpty())
             {
-                stack.writeToNBT(tag);
+                stack.save(tag);
             }
 
             list.add(tag);

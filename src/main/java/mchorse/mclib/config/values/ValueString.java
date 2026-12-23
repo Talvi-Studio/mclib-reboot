@@ -18,7 +18,7 @@ import net.minecraft.nbt.NumberNBT;
 import net.minecraft.nbt.DoubleNBT;
 import net.minecraft.nbt.StringNBT;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -117,8 +117,8 @@ public class ValueString extends GenericValue<String> implements IServerValue, I
     {
         superFromBytes(buffer);
 
-        this.value = ByteBufUtils.readUTF8String(buffer);
-        this.defaultValue = ByteBufUtils.readUTF8String(buffer);
+        this.value = new PacketBuffer(buffer).readUtf(32767);
+        this.defaultValue = new PacketBuffer(buffer).readUtf(32767);
     }
 
     @Override
@@ -126,20 +126,20 @@ public class ValueString extends GenericValue<String> implements IServerValue, I
     {
         superToBytes(buffer);
 
-        ByteBufUtils.writeUTF8String(buffer, this.value == null ? "" : this.value);
-        ByteBufUtils.writeUTF8String(buffer, this.defaultValue == null ? "" : this.defaultValue);
+        new PacketBuffer(buffer).writeUtf(this.value == null ? "" : this.value, 32767);
+        new PacketBuffer(buffer).writeUtf(this.defaultValue == null ? "" : this.defaultValue, 32767);
     }
 
     @Override
     public void valueFromBytes(ByteBuf buffer)
     {
-        this.value = ByteBufUtils.readUTF8String(buffer);
+        this.value = new PacketBuffer(buffer).readUtf(32767);
     }
 
     @Override
     public void valueToBytes(ByteBuf buffer)
     {
-        ByteBufUtils.writeUTF8String(buffer, this.value == null ? "" : this.value);
+        new PacketBuffer(buffer).writeUtf(this.value == null ? "" : this.value, 32767);
     }
 
     @Override

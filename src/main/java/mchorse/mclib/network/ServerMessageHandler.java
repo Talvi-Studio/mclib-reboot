@@ -4,7 +4,6 @@ import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 
 /**
  * This class passes operation from Netty to Minecraft (Server) Thread. This
@@ -13,27 +12,20 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
  *
  * @author Ernio (Ernest Sadowski)
  */
-public abstract class ServerMessageHandler<T extends IMessage> extends AbstractMessageHandler<T>
+public abstract class ServerMessageHandler<T extends IMcLibMessage> extends AbstractMessageHandler<T>
 {
     public abstract void run(final ServerPlayerEntity player, final T message);
 
     @Override
-    public IMessage handleServerMessage(final ServerPlayerEntity player, final T message)
+    public IMcLibMessage handleServerMessage(final ServerPlayerEntity player, final T message)
     {
-        player.getServer().addScheduledTask(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                ServerMessageHandler.this.run(player, message);
-            }
-        });
+        this.run(player, message);
 
         return null;
     }
 
     @Override
-    public final IMessage handleClientMessage(final T message)
+    public final IMcLibMessage handleClientMessage(final T message)
     {
         return null;
     }
@@ -46,9 +38,9 @@ public abstract class ServerMessageHandler<T extends IMessage> extends AbstractM
     {
         World world = player.getCommandSenderWorld();
 
-        if (world.isBlockLoaded(pos))
+        if (world.isLoaded(pos))
         {
-            return world.getTileEntity(pos);
+            return world.getBlockEntity(pos);
         }
 
         return null;

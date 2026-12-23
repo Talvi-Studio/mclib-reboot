@@ -1,6 +1,8 @@
 package mchorse.mclib.network.mclib.common;
 
 import io.netty.buffer.ByteBuf;
+import mchorse.mclib.network.DeferredMessage;
+import mchorse.mclib.network.codec.NetworkCodecs;
 import mchorse.mclib.McLib;
 import mchorse.mclib.permissions.PermissionCategory;
 
@@ -8,7 +10,7 @@ import javax.annotation.Nullable;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-public class PacketRequestPermission implements IAnswerRequest<Boolean>
+public class PacketRequestPermission extends DeferredMessage implements IAnswerRequest<Boolean>
 {
     private PermissionCategory request;
     private int callbackID = -1;
@@ -29,6 +31,9 @@ public class PacketRequestPermission implements IAnswerRequest<Boolean>
     }
 
     @Override
+    public NetworkCodecs.Entry<Boolean> getAnswerCodec() { return NetworkCodecs.BOOLEAN; }
+
+    @Override
     public void setCallbackID(int callbackID)
     {
         this.callbackID = callbackID;
@@ -37,7 +42,7 @@ public class PacketRequestPermission implements IAnswerRequest<Boolean>
     @Override
     public Optional<Integer> getCallbackID()
     {
-        return Optional.of(this.callbackID == -1 ? null : this.callbackID);
+        return Optional.ofNullable(this.callbackID == -1 ? null : this.callbackID);
     }
 
     @Override

@@ -18,14 +18,14 @@ public class PermissionUtils
      */
     public static void hasPermission(PlayerEntity player, PermissionCategory permission, Consumer<Boolean> callback)
     {
-        if (!Minecraft.getMinecraft().world.isRemote)
+        if (!player.level.isClientSide)
         {
             callback.accept(permission.playerHasPermission(player));
         }
         else
         {
             //in singleplayer there is no use in having a permission system
-            if (Minecraft.getMinecraft().isIntegratedServerRunning())
+            if (Minecraft.getInstance().hasSingleplayerServer())
             {
                 callback.accept(true);
             }

@@ -185,6 +185,8 @@ public class McLib
 
     public McLib()
     {
+        mchorse.mclib.network.NetworkConfig.register();
+        MinecraftForge.EVENT_BUS.register(new mchorse.mclib.network.mclib.server.ConfirmationService());
         proxy = DistExecutor.safeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
         EVENT_BUS.register(this);
 
@@ -194,7 +196,7 @@ public class McLib
         MinecraftForge.EVENT_BUS.addListener(this::serverInit);
 
         ModLoadingContext.get().registerExtensionPoint(ExtensionPoint.DISPLAYTEST,
-            () -> Pair.of(() -> VERSION, (remoteVersion, isServer) -> true));
+            () -> Pair.of(() -> "mclib-network-6", (remoteVersion, isServer) -> "mclib-network-6".equals(remoteVersion)));
     }
 
     private void commonSetup(FMLCommonSetupEvent event)

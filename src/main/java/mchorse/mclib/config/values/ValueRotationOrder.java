@@ -31,8 +31,8 @@ public class ValueRotationOrder extends GenericValue<RotationOrder>
     {
         superFromBytes(buffer);
 
-        this.value = RotationOrder.values()[buffer.readByte()];
-        this.defaultValue = RotationOrder.values()[buffer.readByte()];
+        this.value = mchorse.mclib.network.DecodeLimits.ordinal(RotationOrder.values(), buffer.readByte());
+        this.defaultValue = mchorse.mclib.network.DecodeLimits.ordinal(RotationOrder.values(), buffer.readByte());
     }
 
     @Override
@@ -47,7 +47,7 @@ public class ValueRotationOrder extends GenericValue<RotationOrder>
     @Override
     public void valueFromBytes(ByteBuf buffer)
     {
-        this.value = RotationOrder.values()[buffer.readByte()];
+        this.value = mchorse.mclib.network.DecodeLimits.ordinal(RotationOrder.values(), buffer.readByte());
     }
 
     @Override

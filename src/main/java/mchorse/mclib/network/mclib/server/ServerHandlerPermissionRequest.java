@@ -1,7 +1,7 @@
 package mchorse.mclib.network.mclib.server;
 
 import mchorse.mclib.network.ServerMessageHandler;
-import mchorse.mclib.network.mclib.client.ClientHandlerAnswer;
+import mchorse.mclib.network.mclib.Dispatcher;
 import mchorse.mclib.network.mclib.common.PacketRequestPermission;
 import mchorse.mclib.permissions.PermissionCategory;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -15,6 +15,6 @@ public class ServerHandlerPermissionRequest extends ServerMessageHandler<PacketR
 
         boolean hasPermission = perm != null && perm.playerHasPermission(player);
 
-        ClientHandlerAnswer.sendAnswerTo(player, message.getAnswer(hasPermission));
+        Dispatcher.sendTo(message.getAnswer(hasPermission), player);
     }
 }

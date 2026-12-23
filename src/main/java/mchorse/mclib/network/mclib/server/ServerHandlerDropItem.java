@@ -18,9 +18,11 @@ public class ServerHandlerDropItem extends ServerMessageHandler<PacketDropItem>
         {
             ItemStack stack = message.stack;
 
-            player.inventory.addItemStackToInventory(stack);
-            player.level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.2F, 1F);
-            player.inventoryContainer.detectAndSendChanges();
+            if (stack.isEmpty()) return;
+            player.inventory.add(stack);
+            player.level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundCategory.PLAYERS, 0.2F, 1F);
+            player.inventoryMenu.broadcastChanges();
+            if (player.containerMenu != player.inventoryMenu) player.containerMenu.broadcastChanges();
         }
     }
 }

@@ -19,7 +19,7 @@ import mchorse.mclib.network.mclib.common.PacketConfig;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraft.network.PacketBuffer;
 
 import java.io.File;
 import java.util.HashMap;
@@ -68,8 +68,8 @@ public class ConfigManager
      */
     public static Value fromBytes(ByteBuf buffer)
     {
-        String key = ByteBufUtils.readUTF8String(buffer);
-        String type = ByteBufUtils.readUTF8String(buffer);
+        String key = new PacketBuffer(buffer).readUtf(32767);
+        String type = new PacketBuffer(buffer).readUtf(32767);
 
         if (type.isEmpty())
         {
@@ -86,9 +86,7 @@ public class ConfigManager
             return value;
         }
         catch (Exception e)
-        {}
-
-        return null;
+        { throw new io.netty.handler.codec.DecoderException("Invalid config value", e); }
     }
 
     /**
@@ -98,8 +96,8 @@ public class ConfigManager
     {
         String type = TYPES.inverse().get(value.getClass());
 
-        ByteBufUtils.writeUTF8String(buffer, value.id);
-        ByteBufUtils.writeUTF8String(buffer, type == null ? "" : type);
+        new PacketBuffer(buffer).writeUtf(value.id, 32767);
+        new PacketBuffer(buffer).writeUtf(type == null ? "" : type, 32767);
 
         if (type != null)
         {

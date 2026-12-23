@@ -3,7 +3,6 @@ package mchorse.mclib.network;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.player.ClientPlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -14,29 +13,35 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  *
  * @author Ernio (Ernest Sadowski)
  */
-public abstract class ClientMessageHandler<T extends IMessage> extends AbstractMessageHandler<T>
+public abstract class ClientMessageHandler<T extends IMcLibMessage> extends AbstractMessageHandler<T>
 {
     @OnlyIn(Dist.CLIENT)
     public abstract void run(final ClientPlayerEntity player, final T message);
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public IMessage handleClientMessage(final T message)
+    public IMcLibMessage handleClientMessage(final T message)
     {
-        Minecraft.getMinecraft().addScheduledTask(new Runnable()
+        ClientPlayerEntity player = Minecraft.getInstance().player;
+        if (player != null)
         {
-            @Override
-            public void run()
-            {
-                ClientMessageHandler.this.run(Minecraft.getMinecraft().player, message);
-            }
-        });
+            this.run(player, message);
+        }
 
         return null;
     }
 
     @Override
-    public final IMessage handleServerMessage(final ServerPlayerEntity player, final T message)
+    @OnlyIn(Dist.CLIENT)
+    public IMcLibMessage handleClientMessage(T message, net.minecraft.network.NetworkManager connection)
+    {
+        ClientPlayerEntity player = Minecraft.getInstance().player;
+        if (player != null && player.connection.getConnection() == connection) return handleClientMessage(message);
+        return null;
+    }
+
+    @Override
+    public final IMcLibMessage handleServerMessage(final ServerPlayerEntity player, final T message)
     {
         return null;
     }

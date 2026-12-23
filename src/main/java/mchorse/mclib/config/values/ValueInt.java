@@ -234,13 +234,13 @@ public class ValueInt extends GenericNumberValue<Integer> implements IServerValu
         this.max = buffer.readInt();
         this.valueFromBytes(buffer);
 
-        this.subtype = Subtype.values()[buffer.readInt()];
+        this.subtype = mchorse.mclib.network.DecodeLimits.ordinal(Subtype.values(), buffer.readInt());
 
         if (buffer.readBoolean())
         {
             this.labels = new ArrayList<IKey>();
 
-            for (int i = 0, c = buffer.readInt(); i < c; i++)
+            for (int i = 0, c = mchorse.mclib.network.DecodeLimits.count(buffer, 1024); i < c; i++)
             {
                 IKey key = KeyParser.keyFromBytes(buffer);
 
@@ -300,10 +300,21 @@ public class ValueInt extends GenericNumberValue<Integer> implements IServerValu
     }
 
     @Override
+    public void validateNetworkValue(GenericBaseValue<?> candidate)
+    {
+        super.validateNetworkValue(candidate);
+        int proposed = (Integer) candidate.getValue();
+        if (this.subtype == Subtype.MODES && (this.labels == null || proposed < 0 || proposed >= this.labels.size()))
+            throw new IllegalArgumentException("Unknown mode");
+    }
+
+    @Override
     public ValueInt copy()
     {
         ValueInt clone = new ValueInt(this.id, this.defaultValue, this.min, this.max);
         clone.value = this.value;
+        clone.subtype = this.subtype;
+        clone.labels = this.labels == null ? null : new ArrayList<>(this.labels);
 
         return clone;
     }

@@ -359,12 +359,15 @@ public class Value implements IByteBufSerializable, ICopy<Value>
      */
     protected final void superFromBytes(ByteBuf buffer)
     {
+        mchorse.mclib.network.DecodeLimits.enter();
+        try {
+
         this.visible = buffer.readBoolean();
         this.clientSide = buffer.readBoolean();
 
         this.children.clear();
 
-        for (int i = 0, c = buffer.readInt(); i < c; i++)
+        for (int i = 0, c = mchorse.mclib.network.DecodeLimits.count(buffer, 1024); i < c; i++)
         {
             Value value = ConfigManager.fromBytes(buffer);
 
@@ -372,9 +375,12 @@ public class Value implements IByteBufSerializable, ICopy<Value>
             {
                 value.setConfig(this.config);
                 value.setParent(this);
+                if (this.getSubValue(value.id) != null) throw new io.netty.handler.codec.DecoderException("Duplicate value");
                 this.addSubValue(value);
             }
         }
+
+        } finally { mchorse.mclib.network.DecodeLimits.exit(); }
     }
 
     @Override

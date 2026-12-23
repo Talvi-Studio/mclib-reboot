@@ -8,7 +8,7 @@ import mchorse.mclib.network.ClientMessageHandler;
 import mchorse.mclib.network.mclib.common.PacketConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.player.ClientPlayerEntity;
-import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -18,15 +18,19 @@ public class ClientHandlerConfig extends ClientMessageHandler<PacketConfig>
     @OnlyIn(Dist.CLIENT)
     public void run(ClientPlayerEntity player, PacketConfig message)
     {
+        message.decode();
         if (message.overwrite)
         {
             Config present = McLib.proxy.configs.modules.get(message.config.id);
 
-            present.copyServer(message.config);
+            if (present != null)
+            {
+                present.copyServer(message.config);
+            }
         }
         else
         {
-            GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+            Screen screen = Minecraft.getInstance().screen;
 
             if (screen instanceof GuiDashboard)
             {

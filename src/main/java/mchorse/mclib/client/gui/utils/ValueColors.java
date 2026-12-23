@@ -160,7 +160,7 @@ public class ValueColors extends Value implements IServerValue
 
         this.colors.clear();
 
-        for (int i = 0, c = buffer.readInt(); i < c; i++)
+        for (int i = 0, c = mchorse.mclib.network.DecodeLimits.count(buffer, 4096); i < c; i++)
         {
             this.colors.add(new Color().set(buffer.readInt(), true));
         }

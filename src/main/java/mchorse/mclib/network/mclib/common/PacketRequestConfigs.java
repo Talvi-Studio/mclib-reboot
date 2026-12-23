@@ -1,9 +1,9 @@
 package mchorse.mclib.network.mclib.common;
 
 import io.netty.buffer.ByteBuf;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+import mchorse.mclib.network.IMcLibMessage;
 
-public class PacketRequestConfigs implements IMessage
+public class PacketRequestConfigs extends mchorse.mclib.network.DeferredMessage
 {
     public PacketRequestConfigs()
     {}

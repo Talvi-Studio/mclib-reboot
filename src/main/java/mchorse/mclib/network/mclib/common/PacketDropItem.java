@@ -3,10 +3,10 @@ package mchorse.mclib.network.mclib.common;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundNBT;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+import net.minecraft.network.PacketBuffer;
+import mchorse.mclib.network.IMcLibMessage;
 
-public class PacketDropItem implements IMessage
+public class PacketDropItem extends mchorse.mclib.network.DeferredMessage
 {
     public ItemStack stack = ItemStack.EMPTY;
 
@@ -21,20 +21,14 @@ public class PacketDropItem implements IMessage
     @Override
     public void fromBytes(ByteBuf buf)
     {
-        CompoundNBT tagCompound = ByteBufUtils.readTag(buf);
+        CompoundNBT tagCompound = new PacketBuffer(buf).readNbt();
 
-        if (tagCompound != null)
-        {
-            this.stack = new ItemStack(tagCompound);
-        }
+        this.stack = tagCompound == null ? ItemStack.EMPTY : ItemStack.of(tagCompound);
     }
 
     @Override
     public void toBytes(ByteBuf buf)
     {
-        if (!this.stack.isEmpty())
-        {
-            ByteBufUtils.writeTag(buf, this.stack.writeToNBT(new CompoundNBT()));
-        }
+        new PacketBuffer(buf).writeNbt(this.stack.isEmpty() ? null : this.stack.save(new CompoundNBT()));
     }
 }

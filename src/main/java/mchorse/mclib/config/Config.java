@@ -7,12 +7,13 @@ import mchorse.mclib.config.json.ConfigParser;
 import mchorse.mclib.config.values.Value;
 import mchorse.mclib.network.IByteBufSerializable;
 import mchorse.mclib.network.mclib.Dispatcher;
-import mchorse.mclib.network.mclib.common.PacketConfig;
+import mchorse.mclib.network.mclib.common.PacketConfigUpdate;
 import mchorse.mclib.utils.JsonUtils;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import org.apache.commons.io.FileUtils;
+import java.nio.file.*;
+import mchorse.mclib.McLib;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,6 +32,7 @@ public class Config implements IByteBufSerializable
     public final Map<String, Value> values = new LinkedHashMap<String, Value>();
 
     private boolean serverSide;
+    private boolean networkTransaction;
 
     public Config(String id, File file)
     {
@@ -119,9 +121,9 @@ public class Config implements IByteBufSerializable
     /**
      * Save later in a separate thread
      */
-    public void saveLater()
+    public synchronized void saveLater()
     {
-        ConfigThread.add(this);
+        if (!this.networkTransaction) ConfigThread.add(this);
     }
 
     /**
@@ -135,26 +137,51 @@ public class Config implements IByteBufSerializable
     /**
      * Save config to given file
      */
-    public boolean save(File file)
+    public synchronized boolean save(File file)
     {
         try
         {
             if (file != null)
             {
-                FileUtils.writeStringToFile(file, this.toJSON(), StandardCharsets.UTF_8);
+                this.saveAtomic(file);
             }
             else
             {
                 /* If file is null, that means that it was sent from server side */
-                Dispatcher.sendToServer(new PacketConfig(this));
+                Dispatcher.sendToServer(new PacketConfigUpdate(this));
             }
 
             return true;
         }
         catch (IOException e)
-        {}
+        { McLib.LOGGER.error("Could not save config " + this.id, e); }
 
         return false;
+    }
+
+    public synchronized void beginNetworkTransaction()
+    {
+        if (this.networkTransaction || this.file == null) throw new IllegalStateException("Invalid config transaction");
+        this.networkTransaction = true;
+    }
+
+    public synchronized void endNetworkTransaction()
+    {
+        this.networkTransaction = false;
+    }
+
+    private void saveAtomic(File file) throws IOException
+    {
+        Path target = file.toPath().toAbsolutePath();
+        Files.createDirectories(target.getParent());
+        Path temp = Files.createTempFile(target.getParent(), "mclib-", ".tmp");
+        try {
+            Files.write(temp, this.toJSON().getBytes(StandardCharsets.UTF_8));
+            try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(temp, StandardOpenOption.WRITE)) {
+                channel.force(true);
+            }
+            Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally { Files.deleteIfExists(temp); }
     }
 
     /**
@@ -223,17 +250,22 @@ public class Config implements IByteBufSerializable
     @Override
     public void fromBytes(ByteBuf buffer)
     {
+        mchorse.mclib.network.DecodeLimits.enter();
+        try {
+
         this.values.clear();
 
-        for (int i = 0, c = buffer.readInt(); i < c; i++)
+        for (int i = 0, c = mchorse.mclib.network.DecodeLimits.count(buffer, 1024); i < c; i++)
         {
-            String key = ByteBufUtils.readUTF8String(buffer);
+            String key = new PacketBuffer(buffer).readUtf(32767);
             Value category = new Value(key);
 
             category.setConfig(this);
             category.fromBytes(buffer);
-            this.values.put(key, category);
+            if (this.values.put(key, category) != null) throw new io.netty.handler.codec.DecoderException("Duplicate category");
         }
+
+        } finally { mchorse.mclib.network.DecodeLimits.exit(); }
     }
 
     @Override
@@ -243,7 +275,7 @@ public class Config implements IByteBufSerializable
 
         for (Map.Entry<String, Value> entry : this.values.entrySet())
         {
-            ByteBufUtils.writeUTF8String(buffer, entry.getKey());
+            new PacketBuffer(buffer).writeUtf(entry.getKey(), 32767);
 
             entry.getValue().toBytes(buffer);
         }

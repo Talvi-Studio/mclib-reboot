@@ -218,6 +218,23 @@ public abstract class GenericBaseValue<T> extends Value
      */
     public abstract void valueFromBytes(ByteBuf buffer);
 
+    /** Validate a detached candidate against this authoritative server value.
+     * Custom value types should override this for their semantic constraints. */
+    public void validateNetworkValue(GenericBaseValue<?> candidate)
+    {
+        if (candidate == null || candidate.getClass() != this.getClass())
+            throw new IllegalArgumentException("Invalid value type");
+        Object proposed = candidate.getValue();
+        if ((proposed instanceof Double && !Double.isFinite((Double) proposed)) ||
+            (proposed instanceof Float && !Float.isFinite((Float) proposed)))
+            throw new IllegalArgumentException("Nonfinite value");
+        Object current = this.getValue();
+        if (current != null && current.getClass().isArray() &&
+            (proposed == null || !proposed.getClass().isArray() ||
+             java.lang.reflect.Array.getLength(current) != java.lang.reflect.Array.getLength(proposed)))
+            throw new IllegalArgumentException("Invalid array size");
+    }
+
     /**
      * Only write the {@link #value} into the ByteBuffer
      * @param buffer

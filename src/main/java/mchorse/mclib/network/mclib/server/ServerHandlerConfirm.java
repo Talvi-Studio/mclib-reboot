@@ -1,33 +1,7 @@
 package mchorse.mclib.network.mclib.server;
-
 import mchorse.mclib.network.ServerMessageHandler;
-import mchorse.mclib.network.mclib.common.PacketConfirm;
+import mchorse.mclib.network.mclib.common.PacketConfirmResponse;
 import net.minecraft.entity.player.ServerPlayerEntity;
-
-import java.util.Map.Entry;
-import java.util.TreeMap;
-import java.util.function.Consumer;
-
-public class ServerHandlerConfirm extends ServerMessageHandler<PacketConfirm>
-{
-    private static TreeMap<Integer, Consumer<Boolean>> consumers = new TreeMap<Integer, Consumer<Boolean>>();
-
-    @Override
-    public void run(ServerPlayerEntity entityPlayerMP, PacketConfirm packetConfirm)
-    {
-        if (consumers.containsKey(packetConfirm.consumerID))
-        {
-            consumers.remove(packetConfirm.consumerID).accept(packetConfirm.confirm);
-        }
-    }
-
-    public static void addConsumer(int id, Consumer<Boolean> item)
-    {
-        consumers.put(id, item);
-    }
-
-    public static Entry getLastConsumerEntry()
-    {
-        return consumers.lastEntry();
-    }
+public class ServerHandlerConfirm extends ServerMessageHandler<PacketConfirmResponse> {
+    public void run(ServerPlayerEntity player,PacketConfirmResponse packet) { ConfirmationService.respond(player,packet.id,packet.confirmed); }
 }

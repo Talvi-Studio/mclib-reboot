@@ -1,13 +1,14 @@
 package mchorse.mclib.network.mclib.common;
 
-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+import mchorse.mclib.network.IMcLibMessage;
 
-import java.io.Serializable;
+import mchorse.mclib.network.codec.NetworkCodecs;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-public interface IAnswerRequest<T extends Serializable> extends IMessage
+public interface IAnswerRequest<T> extends IMcLibMessage
 {
+    NetworkCodecs.Entry<T> getAnswerCodec();
     void setCallbackID(int callbackID);
     Optional<Integer> getCallbackID();
     /**

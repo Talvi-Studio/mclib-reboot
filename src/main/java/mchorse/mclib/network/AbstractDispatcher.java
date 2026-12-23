@@ -1,94 +1,108 @@
 package mchorse.mclib.network;
 
+import java.util.Optional;
+import java.util.function.Supplier;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityTracker;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraftforge.fml.common.network.NetworkRegistry;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
-import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
-import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
-import net.minecraftforge.fml.relauncher.Side;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.network.NetworkDirection;
+import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.fml.network.NetworkRegistry;
+import net.minecraftforge.fml.network.PacketDistributor;
+import net.minecraftforge.fml.network.simple.SimpleChannel;
 
-/**
- * Network dispatcher
- *
- * @author Ernio (Ernest Sadowski)
- */
+/** Original implementation by Ernio (Ernest Sadowski); adapted for Forge 1.16.5. */
 public abstract class AbstractDispatcher
 {
-    private final SimpleNetworkWrapper dispatcher;
-    private byte nextPacketID;
+    public static final String PROTOCOL_VERSION = "5";
+    private final SimpleChannel dispatcher;
+    private int nextPacketID;
 
     public AbstractDispatcher(String modID)
     {
-        this.dispatcher = NetworkRegistry.INSTANCE.newSimpleChannel(modID);
+        this(modID, "main", PROTOCOL_VERSION);
     }
 
-    public SimpleNetworkWrapper get()
+    public AbstractDispatcher(String modID, String channel, String protocol)
     {
-        return this.dispatcher;
+        if (protocol == null || protocol.isEmpty() || NetworkRegistry.ABSENT.equals(protocol) || NetworkRegistry.ACCEPTVANILLA.equals(protocol)) throw new IllegalArgumentException("Invalid protocol");
+        this.dispatcher = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(modID, channel), () -> protocol,
+            protocol::equals, protocol::equals);
     }
 
-    /**
-     * Here you supposed to register packets to handlers 
-     */
+    public SimpleChannel get() { return this.dispatcher; }
     public abstract void register();
 
-    /**
-     * Send message to players who are tracking given entity
-     */
-    public void sendToTracked(Entity entity, IMessage message)
+    public void sendToTracked(Entity entity, IMcLibMessage message)
     {
-        EntityTracker tracker = ((ServerWorld) entity.world).getEntityTracker();
-
-        for (PlayerEntity player : tracker.getTrackingPlayers(entity))
-        {
-            this.dispatcher.sendTo(message, (ServerPlayerEntity) player);
-        }
+        this.dispatcher.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), message);
     }
-
-    /**
-     * Send message to given player
-     */
-    public void sendTo(IMessage message, ServerPlayerEntity player)
+    public void sendTo(IMcLibMessage message, ServerPlayerEntity player)
     {
-        this.dispatcher.sendTo(message, player);
+        this.dispatcher.send(PacketDistributor.PLAYER.with(() -> player), message);
     }
-
-    /**
-     * Send message to all players
-     * @param message
-     */
-    public void sendToAll(IMessage message)
+    public void sendToAll(IMcLibMessage message)
     {
-        this.dispatcher.sendToAll(message);
+        this.dispatcher.send(PacketDistributor.ALL.noArg(), message);
     }
-
-    /**
-     * Send message to all players around the given point
-     * @param message
-     * @param point The {@link NetworkRegistry.TargetPoint} around which to send
-     */
-    public void sendToAllAround(IMessage message, NetworkRegistry.TargetPoint point)
+    public void sendToAllAround(IMcLibMessage message, PacketDistributor.TargetPoint point)
     {
-        this.dispatcher.sendToAllAround(message, point);
+        this.dispatcher.send(PacketDistributor.NEAR.with(() -> point), message);
     }
-
-    /**
-     * Send message to the server
-     */
-    public void sendToServer(IMessage message)
+    public void sendToServer(IMcLibMessage message)
     {
         this.dispatcher.sendToServer(message);
     }
 
-    /**
-     * Register given message with given message handler on a given side
-     */
-    public <REQ extends IMessage, REPLY extends IMessage> void register(Class<REQ> message, Class<? extends IMessageHandler<REQ, REPLY>> handler, Side side)
+    /** A null handler means that direction is forbidden. */
+    public <T extends DeferredMessage> void register(Class<T> type, Supplier<T> factory,
+        Supplier<? extends AbstractMessageHandler<T>> server,
+        Supplier<? extends AbstractMessageHandler<T>> client)
     {
-        this.dispatcher.registerMessage(handler, message, this.nextPacketID++, side);
+        register(type, factory, server, client, PacketPolicy.DEFAULT);
+    }
+
+    public <T extends DeferredMessage> void register(Class<T> type, Supplier<T> factory,
+        Supplier<? extends AbstractMessageHandler<T>> server,
+        Supplier<? extends AbstractMessageHandler<T>> client, PacketPolicy policy)
+    {
+        java.util.Objects.requireNonNull(policy);
+        if (server == null && client == null) throw new IllegalArgumentException("No handler");
+        Optional<NetworkDirection> direction = server == null ? Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+            : client == null ? Optional.of(NetworkDirection.PLAY_TO_SERVER) : Optional.empty();
+        this.dispatcher.registerMessage(this.nextPacketID++, type,
+            (message, buffer) -> message.toBytes(buffer), buffer -> {
+                if (buffer.readableBytes() > Math.min(policy.maxBytes, Math.max(NetworkConfig.CONFIG_BYTES.get(), NetworkConfig.ANSWER_BYTES.get()) + 1024)) { NetworkRateLimiter.reject(NetworkRateLimiter.Reason.SIZE); throw new io.netty.handler.codec.DecoderException("McLib packet exceeds inbound ceiling"); }
+                T message = factory.get();
+                message.capture(buffer);
+                return message;
+            }, (message, contextSupplier) -> {
+                NetworkEvent.Context context = contextSupplier.get();
+                NetworkDirection actual = context.getDirection();
+                boolean serverSide = actual == NetworkDirection.PLAY_TO_SERVER;
+                ServerPlayerEntity sender = serverSide ? context.getSender() : null;
+                if ((serverSide && server != null && sender != null) || (actual == NetworkDirection.PLAY_TO_CLIENT && client != null))
+                {
+                    NetworkRateLimiter.Ticket ticket = NetworkRateLimiter.admit(context.getNetworkManager(), type, serverSide, message.inboundSize(), sender == null ? null : sender.getUUID(), policy);
+                    if (ticket != null)
+                    {
+                        try {
+                            message.decodeInbound();
+                            context.enqueueWork(() -> {
+                                try {
+                                    IMcLibMessage reply = serverSide
+                                        ? (sender.connection != null && sender.getServer() != null && sender.getServer().getPlayerList().getPlayer(sender.getUUID()) == sender && sender.connection.getConnection() == context.getNetworkManager() && context.getNetworkManager().isConnected() ? server.get().handleServerMessage(sender, message) : null)
+                                        : client.get().handleClientMessage(message, context.getNetworkManager());
+                                    if (reply != null) this.dispatcher.reply(reply, context);
+                                } finally { ticket.close(); }
+                            }).whenComplete((ignored, failure) -> { ticket.close(); if (failure != null) NetworkRateLimiter.reject(NetworkRateLimiter.Reason.HANDLER); });
+                        } catch (RuntimeException e) { ticket.close(); NetworkRateLimiter.reject(NetworkRateLimiter.Reason.DECODE); } catch (Error e) { ticket.close(); throw e; }
+                    }
+                }
+                else { NetworkRateLimiter.reject(NetworkRateLimiter.Reason.DIRECTION); }
+                message.discard();
+                context.setPacketHandled(true);
+            }, direction);
     }
 }

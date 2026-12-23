@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.INBT;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -182,7 +182,7 @@ public class ValueRL extends GenericValue<ResourceLocation> implements IServerVa
     {
         if (buffer.readBoolean())
         {
-            CompoundNBT tag = ByteBufUtils.readTag(buffer);
+            CompoundNBT tag = new PacketBuffer(buffer).readNbt();
 
             return RLUtils.create(tag.get("RL"));
         }
@@ -220,7 +220,7 @@ public class ValueRL extends GenericValue<ResourceLocation> implements IServerVa
             CompoundNBT tag = new CompoundNBT();
 
             tag.put("RL", RLUtils.writeNbt(rl));
-            ByteBufUtils.writeTag(buffer, tag);
+            new PacketBuffer(buffer).writeNbt(tag);
         }
     }
 

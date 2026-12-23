@@ -4,7 +4,7 @@ import io.netty.buffer.ByteBuf;
 import mchorse.mclib.network.IByteBufSerializable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.server.permission.DefaultPermissionLevel;
 import net.minecraftforge.server.permission.PermissionAPI;
 
@@ -90,10 +90,14 @@ public class PermissionCategory implements IByteBufSerializable
     @Override
     public void fromBytes(ByteBuf buffer)
     {
-        this.name = ByteBufUtils.readUTF8String(buffer);
-        this.level = DefaultPermissionLevel.values()[buffer.readInt()];
+        mchorse.mclib.network.DecodeLimits.enter();
+        try {
 
-        int size = buffer.readInt();
+        this.name = new PacketBuffer(buffer).readUtf(32767);
+        this.level = mchorse.mclib.network.DecodeLimits.ordinal(DefaultPermissionLevel.values(), buffer.readInt());
+
+        this.children.clear();
+        int size = mchorse.mclib.network.DecodeLimits.count(buffer, 1024);
 
         for (int i = 0; i < size; i++)
         {
@@ -103,12 +107,14 @@ public class PermissionCategory implements IByteBufSerializable
 
             this.addChild(child);
         }
+
+        } finally { mchorse.mclib.network.DecodeLimits.exit(); }
     }
 
     @Override
     public void toBytes(ByteBuf buffer)
     {
-        ByteBufUtils.writeUTF8String(buffer, this.name);
+        new PacketBuffer(buffer).writeUtf(this.name, 32767);
         buffer.writeInt(this.level.ordinal());
 
         buffer.writeInt(this.children.size());
