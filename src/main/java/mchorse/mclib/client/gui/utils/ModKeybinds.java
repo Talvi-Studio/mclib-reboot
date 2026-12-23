@@ -17,7 +17,7 @@ import mchorse.mclib.config.values.Value;
 import mchorse.mclib.config.values.ValueInt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
-import net.minecraftforge.fml.common.ModContainer;
+import net.minecraftforge.fml.ModContainer;
 
 public class ModKeybinds extends Value
 {
@@ -92,7 +92,7 @@ public class ModKeybinds extends Value
             }
             else
             {
-                return this.mod.getName() + ' ';
+                return this.mod.getModInfo().getDisplayName() + ' ';
             }
         }
     }

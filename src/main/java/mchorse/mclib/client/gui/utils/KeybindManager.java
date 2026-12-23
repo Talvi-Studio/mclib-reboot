@@ -4,7 +4,7 @@ import mchorse.mclib.client.gui.framework.elements.input.GuiKeybinds;
 import mchorse.mclib.client.gui.framework.elements.utils.GuiContext;
 import mchorse.mclib.client.gui.utils.keys.IKey;
 import mchorse.mclib.utils.ModHelper;
-import net.minecraftforge.fml.common.ModContainer;
+import net.minecraftforge.fml.ModContainer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,13 +33,23 @@ public class KeybindManager
         return this.register(modid, label, key, callback).inside();
     }
 
-    private Keybind register(String modid, IKey label, int key, Runnable callback)
+    public Keybind register(String modid, IKey label, int key, Runnable callback)
     {
+        if (modid == null || (!modid.isEmpty() && !net.minecraftforge.fml.ModList.get().isLoaded(modid)))
+        {
+            throw new IllegalArgumentException("Unknown mod ID: " + modid);
+        }
+
         Keybind keybind = new Keybind(modid, label, key, callback);
 
         this.keybinds.add(keybind);
 
         return keybind;
+    }
+
+    public Keybind registerInside(String modid, IKey label, int key, Runnable callback)
+    {
+        return this.register(modid, label, key, callback).inside();
     }
 
     public KeybindManager ignoreFocus()

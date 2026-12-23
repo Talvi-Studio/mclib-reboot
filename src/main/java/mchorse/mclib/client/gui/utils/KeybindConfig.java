@@ -12,8 +12,8 @@ import mchorse.mclib.config.json.ConfigParser;
 import mchorse.mclib.config.values.Value;
 import mchorse.mclib.config.values.ValueInt;
 import mchorse.mclib.utils.Keys;
-import net.minecraftforge.fml.common.Loader;
-import net.minecraftforge.fml.common.ModContainer;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.ModContainer;
 
 public class KeybindConfig extends Config
 {
@@ -69,8 +69,10 @@ public class KeybindConfig extends Config
 
     public void load()
     {
-        for (ModContainer container : Loader.instance().getActiveModList())
+        for (net.minecraftforge.forgespi.language.IModInfo info : ModList.get().getMods())
         {
+            ModContainer container = ModList.get().getModContainerById(info.getModId()).orElse(null);
+            if (container == null) continue;
             Value mod = new ModKeybinds(container);
 
             mod.setConfig(this);

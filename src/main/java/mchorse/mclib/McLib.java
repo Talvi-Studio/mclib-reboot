@@ -22,14 +22,19 @@ import mchorse.mclib.permissions.PermissionFactory;
 import mchorse.mclib.utils.ColorUtils;
 import mchorse.mclib.utils.PayloadASM;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.SidedProxy;
-import net.minecraftforge.fml.common.event.FMLInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
-import net.minecraftforge.fml.common.eventhandler.EventBus;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.network.NetworkCheckHandler;
-import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.ExtensionPoint;
+import net.minecraftforge.common.MinecraftForge;
+import org.apache.commons.lang3.tuple.Pair;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.event.server.FMLServerStartingEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.BusBuilder;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.server.permission.DefaultPermissionLevel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -41,8 +46,7 @@ import java.util.Map;
  * 
  * All it does is provides common code for McHorse's mods.
  */
-@Mod.EventBusSubscriber
-@Mod(modid = McLib.MOD_ID, name = "McLib", version = McLib.VERSION, updateJSON = "https://raw.githubusercontent.com/mchorse/mclib/1.12/version.json")
+@Mod(McLib.MOD_ID)
 public class McLib
 {
     public static final String MOD_ID = "mclib";
@@ -52,10 +56,9 @@ public class McLib
     public static final String CLIENT_PROXY = "mchorse.mclib.ClientProxy";
     public static final String SERVER_PROXY = "mchorse.mclib.CommonProxy";
 
-    @SidedProxy(clientSide = CLIENT_PROXY, serverSide = SERVER_PROXY)
     public static CommonProxy proxy;
 
-    public static final EventBus EVENT_BUS = new EventBus();
+    public static final IEventBus EVENT_BUS = BusBuilder.builder().build();
 
     public static final Logger LOGGER = LogManager.getLogger(McLib.MOD_ID);
 
@@ -180,27 +183,40 @@ public class McLib
         event.endMod();
     }
 
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event)
+    public McLib()
     {
-        proxy.preInit(event);
-
+        proxy = DistExecutor.safeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
         EVENT_BUS.register(this);
+
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        modBus.addListener(this::commonSetup);
+        modBus.addListener(this::clientSetup);
+        MinecraftForge.EVENT_BUS.addListener(this::serverInit);
+
+        ModLoadingContext.get().registerExtensionPoint(ExtensionPoint.DISPLAYTEST,
+            () -> Pair.of(() -> VERSION, (remoteVersion, isServer) -> true));
     }
 
-    @Mod.EventHandler
-    public void init(FMLInitializationEvent event)
+    private void commonSetup(FMLCommonSetupEvent event)
     {
-        proxy.init(event);
+        event.enqueueWork(() -> {
+            proxy.preInit();
+            proxy.init();
+        });
     }
 
-    @NetworkCheckHandler
-    public boolean checkModDependencies(Map<String, String> map, Side side)
+    private void clientSetup(FMLClientSetupEvent event)
+    {
+        event.enqueueWork(proxy::clientInit);
+    }
+
+    /* Legacy compatibility policy; channel negotiation is migrated in 0007. */
+    public boolean checkModDependencies(Map<String, String> map, Dist side)
     {
         return true;
     }
 
-    @Mod.EventHandler
+    /* Command registration is migrated to Brigadier in 0008. */
     public void serverInit(FMLServerStartingEvent event)
     {
         if (event.getServer().isSinglePlayer())

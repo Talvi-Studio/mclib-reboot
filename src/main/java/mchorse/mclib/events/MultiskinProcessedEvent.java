@@ -1,7 +1,7 @@
 package mchorse.mclib.events;
 
 import mchorse.mclib.utils.resources.MultiResourceLocation;
-import net.minecraftforge.fml.common.eventhandler.Event;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 

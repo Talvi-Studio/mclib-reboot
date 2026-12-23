@@ -5,17 +5,17 @@ import mchorse.mclib.network.mclib.Dispatcher;
 import mchorse.mclib.network.mclib.common.PacketConfig;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 
 public class ConfigHandler
 {
     @SubscribeEvent
     public void onPlayerLogIn(PlayerEvent.PlayerLoggedInEvent event)
     {
-        MinecraftServer server = event.player.getServer();
+        MinecraftServer server = event.getPlayer().getServer();
 
-        if (server == null || server.isSinglePlayer() || !(event.player instanceof ServerPlayerEntity))
+        if (server == null || server.isSingleplayer() || !(event.getPlayer() instanceof ServerPlayerEntity))
         {
             return;
         }
@@ -24,7 +24,7 @@ public class ConfigHandler
         {
             if (config.hasSyncable())
             {
-                Dispatcher.sendTo(new PacketConfig(config.filterSyncable(), true), (ServerPlayerEntity) event.player);
+                Dispatcher.sendTo(new PacketConfig(config.filterSyncable(), true), (ServerPlayerEntity) event.getPlayer());
             }
         }
     }

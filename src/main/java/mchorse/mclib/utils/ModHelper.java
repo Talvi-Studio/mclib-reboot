@@ -1,57 +1,65 @@
 package mchorse.mclib.utils;
 
-import java.io.File;
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-
-import net.minecraftforge.fml.common.Loader;
-import net.minecraftforge.fml.common.ModContainer;
+import java.net.URI;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.CodeSource;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.loading.moddiscovery.ModFileInfo;
 
 public class ModHelper
 {
     public static ModContainer getCallerMod()
     {
         Class<?> caller = getCallerClass(2);
-
         if (caller == null) return null;
 
-        String jar = caller.getProtectionDomain().getCodeSource().getLocation().getPath().substring(5);
-
-        //TODO this needs to be rewritten... getting the mod through the stacktrace is very hacky and unstable
-        if (jar.lastIndexOf('!') == -1) return null;
-
-        jar = jar.substring(0, jar.lastIndexOf('!'));
+        ModList mods = ModList.get();
+        if (mods == null) return null;
 
         try
         {
-            jar = URLDecoder.decode(jar, StandardCharsets.UTF_8.name());
-        }
-        catch (UnsupportedEncodingException e)
-        {}
-
-        File jarFile = new File(jar);
-
-        for (ModContainer mod : Loader.instance().getActiveModList())
-        {
-            if (jarFile.equals(mod.getSource()))
+            CodeSource source = caller.getProtectionDomain().getCodeSource();
+            if (source == null || source.getLocation() == null) return null;
+            URI uri = source.getLocation().toURI();
+            if ("jar".equals(uri.getScheme()))
             {
-                return mod;
+                String part = uri.getRawSchemeSpecificPart();
+                int separator = part.indexOf("!/");
+                if (separator < 0) return null;
+                uri = URI.create(part.substring(0, separator));
             }
+            if (!"file".equals(uri.getScheme())) return null;
+            Path path = Paths.get(uri).toRealPath();
+            ModContainer match = null;
+            for (ModFileInfo file : mods.getModFiles())
+            {
+                Path candidate;
+                try { candidate = file.getFile().getFilePath().toRealPath(); }
+                catch (java.io.IOException e) { continue; }
+                if (!path.equals(candidate)) continue;
+                if (file.getMods().size() != 1 || match != null) return null;
+                match = mods.getModContainerById(file.getMods().get(0).getModId()).orElse(null);
+                if (match == null) return null;
+            }
+            return match;
         }
-
-        return null;
+        catch (java.io.IOException | java.net.URISyntaxException | RuntimeException e)
+        {
+            return null;
+        }
     }
 
     public static Class<?> getCallerClass(int offset)
     {
-        StackTraceElement element = new Exception().getStackTrace()[offset + 1];
-
+        StackTraceElement[] stack = new Exception().getStackTrace();
+        if (offset < 0 || offset >= stack.length - 1) return null;
         try
         {
-            return Class.forName(element.getClassName());
+            return Class.forName(stack[offset + 1].getClassName(), false, ModHelper.class.getClassLoader());
         }
-        catch (ClassNotFoundException e)
+        catch (ClassNotFoundException | LinkageError e)
         {
             return null;
         }

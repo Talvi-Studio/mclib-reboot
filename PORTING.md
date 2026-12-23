@@ -79,3 +79,37 @@ Runtime validation pending:
 - Ray tracing behavior.
 - Rendering and interpolation correctness.
 
+
+## Patch 0006 - Forge infrastructure migration
+
+Date: 2026-12-23
+
+### 0006A - Lifecycle and initialization
+
+- Migrated Forge lifecycle events.
+- Migrated proxy initialization and event bus infrastructure.
+- Compiler diagnostics: 1666 -> 1595.
+
+### 0006B - Forge events
+
+- Migrated player connection and disconnection events.
+- Migrated tick events and configuration synchronization.
+- Isolated client-specific event registration.
+- Compiler diagnostics: 1595 -> 1578.
+
+### 0006C - Mod ownership
+
+- Migrated mod discovery and metadata access.
+- Reworked keybind ownership resolution.
+- Added explicit mod ID registration.
+- Compiler diagnostics: 1578 -> 1563.
+
+### Results
+
+- Diagnostics eliminated in patch 0006: 103.
+- Total diagnostics eliminated: 930 of 2493.
+- Overall diagnostic reduction: 37.30%.
+- Full compilation: Pending.
+- Runtime validation: Pending.
+- No intentional feature removals.
+
