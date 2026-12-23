@@ -1,0 +1,50 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "McLib Reboot: compile (port diagnostics)",
+            "type": "shell",
+            "command": "./gradlew",
+            "windows": {
+                "command": ".\\gradlew.bat"
+            },
+            "args": [
+                "--console=plain",
+                "compileJava",
+                "-PportingDiagnostics",
+                "--stacktrace"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "JAVA_HOME": "${config:java.import.gradle.java.home}"
+                }
+            },
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "McLib Reboot: process resources",
+            "type": "shell",
+            "command": "./gradlew",
+            "windows": {
+                "command": ".\\gradlew.bat"
+            },
+            "args": [
+                "--console=plain",
+                "processResources",
+                "--stacktrace"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "JAVA_HOME": "${config:java.import.gradle.java.home}"
+                }
+            },
+            "problemMatcher": []
+        }
+    ]
+}

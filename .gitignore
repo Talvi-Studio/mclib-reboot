@@ -28,3 +28,8 @@ src/main/resources/*.md
 # PHP
 php/vendor
 php/composer.lock
+
+# Reboot build and local diagnostics
+/run-data/
+/mcmodsrepo/
+/porting-compile.log

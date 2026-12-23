@@ -1,0 +1,41 @@
+# McLib Reboot — porting log
+
+## 0001 — Forge 1.16.5 build baseline
+
+- Upstream: McHorse / McLib, branch `1.12`, commit
+  `e3f03025e95cefd974edf3c9864059ab12eac4b9` (upstream version 2.4.3).
+- Target: Minecraft 1.16.5, Forge 36.2.42, Java 8, official 1.16.5 mappings.
+- Toolchain: Gradle 8.4, ForgeGradle range copied from the tested reference MDK.
+  The exact resolved ForgeGradle version should be recorded before pinning it.
+- Preserve the mod ID `mclib`, Java packages and original MIT license.
+- Temporary version `2.4.3-reboot-alpha.0` denotes a development baseline, not a release.
+- All 323 upstream Java source files are untouched.
+- Old mcmod.info replaced by mods.toml; pack metadata uses format 6.
+- Legacy FMLCorePlugin manifest and launch arguments removed from the build,
+  not from the original Java source. They cannot be used as-is on 1.16.5.
+- Legacy language tools retained; .lang files and their contents are unchanged.
+  JSON localization migration remains pending.
+- Original version replacement (%VERSION%) must be migrated when updating McLib.java.
+- Original update URL in Java is legacy and will be removed/replaced when porting
+  the entrypoint; no new update checker is configured in mods.toml.
+- Ctrl+Shift+B runs compileJava with extended error reporting, using
+  java.import.gradle.java.home from VS Code settings. Open this repo as a workspace.
+
+### Validation
+
+The reference MDK was successfully built on the developer's Windows machine.
+The bootstrap is not a working mod yet. First validate resource processing,
+then compile all original sources and retain the error log. Do not use runClient
+or publish a JAR until the port is implemented and tested.
+
+### Coremod inventory — pending replacement
+
+| Original transformer | Original purpose | Porting target to investigate |
+| --- | --- | --- |
+| EntityRendererTransformer | Overlay pre/post hooks, capture camera matrix after camera transform | Forge render events or carefully targeted Mixin |
+| SimpleReloadableResourceManagerTransformer | Resolve MultiResourceLocation using RLUtils | Resource manager hook / resource adapter |
+| PacketBufferTransformer | Replace legacy payload size constants | Audit target semantics and limits; do not blindly increase vanilla limits |
+| CPacketCustomPayloadTransformer | Replace legacy custom payload size constants | Same audit; bounded transport if necessary |
+
+Keep every original feature in the compatibility matrix, including these hooks.
+The legacy ASM implementation is not functional under the new build yet.
