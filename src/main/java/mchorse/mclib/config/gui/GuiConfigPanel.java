@@ -23,14 +23,14 @@ import mchorse.mclib.network.mclib.common.PacketRequestConfigs;
 import mchorse.mclib.utils.Direction;
 import mchorse.mclib.utils.OpHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-@SideOnly(Side.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class GuiConfigPanel extends GuiDashboardPanel<GuiAbstractDashboard>
 {
     public GuiIconElement request;

@@ -8,8 +8,8 @@ import mchorse.mclib.config.Config;
 import mchorse.mclib.config.ConfigManager;
 import mchorse.mclib.network.IByteBufSerializable;
 import mchorse.mclib.utils.ICopy;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -413,13 +413,13 @@ public class Value implements IByteBufSerializable, ICopy<Value>
 
     /* Client side stuff */
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public String getLabelKey()
     {
         return this.config.getValueLabelKey(this);
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public String getCommentKey()
     {
         return this.config.getValueCommentKey(this);

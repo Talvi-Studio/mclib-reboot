@@ -9,13 +9,13 @@ import mchorse.mclib.network.mclib.common.PacketConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class ClientHandlerConfig extends ClientMessageHandler<PacketConfig>
 {
     @Override
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public void run(EntityPlayerSP player, PacketConfig message)
     {
         if (message.overwrite)

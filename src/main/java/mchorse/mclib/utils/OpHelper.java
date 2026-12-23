@@ -5,8 +5,8 @@ import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.management.UserListOpsEntry;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class OpHelper
 {
@@ -15,7 +15,7 @@ public class OpHelper
      */
     public static final int VANILLA_OP_LEVEL = 2;
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static int getPlayerOpLevel()
     {
         EntityPlayerSP player = Minecraft.getMinecraft().player;
@@ -23,7 +23,7 @@ public class OpHelper
         return player == null ? 0 : player.getPermissionLevel();
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static boolean isPlayerOp()
     {
         return isOp(getPlayerOpLevel());

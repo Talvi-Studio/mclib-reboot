@@ -12,8 +12,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.io.Serializable;
 import java.util.HashMap;
@@ -31,7 +31,7 @@ public abstract class AbstractClientHandlerAnswer<T extends PacketAnswer> extend
     protected static final Map<Integer, IAnswerRequest<?>> REQUESTS = new HashMap<>();
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public void run(EntityPlayerSP player, PacketAnswer message)
     {
         CONSUMERS.consume(message.getCallbackID(), message.getValue());
@@ -40,7 +40,7 @@ public abstract class AbstractClientHandlerAnswer<T extends PacketAnswer> extend
     }
 
     @SubscribeEvent
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static void onClientTick(TickEvent.ClientTickEvent event)
     {
         if (event.phase == TickEvent.Phase.START) return;
@@ -69,7 +69,7 @@ public abstract class AbstractClientHandlerAnswer<T extends PacketAnswer> extend
      * @param request
      * @param callback
      */
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static <T extends Serializable> void requestServerAnswer(AbstractDispatcher dispatcher, IAnswerRequest<T> request, Consumer<T> callback)
     {
         int id = CONSUMERS.register((obj) ->

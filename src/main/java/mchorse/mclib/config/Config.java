@@ -10,8 +10,8 @@ import mchorse.mclib.network.mclib.Dispatcher;
 import mchorse.mclib.network.mclib.common.PacketConfig;
 import mchorse.mclib.utils.JsonUtils;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
@@ -71,31 +71,31 @@ public class Config implements IByteBufSerializable
 
     /* Translation string related methods */
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public String getTitleKey()
     {
         return this.id + ".config.title";
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public String getCategoryTitleKey(Value value)
     {
         return this.id + ".config." + value.getPath() + ".title";
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public String getCategoryTooltipKey(Value value)
     {
         return this.id + ".config." + value.getPath() + ".tooltip";
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public String getValueLabelKey(Value value)
     {
         return this.id + ".config." + value.getPath();
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public String getValueCommentKey(Value value)
     {
         return this.id + ".config.comments." + value.getPath();

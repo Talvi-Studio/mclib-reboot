@@ -7,8 +7,8 @@ import mchorse.mclib.network.mclib.Dispatcher;
 import mchorse.mclib.network.mclib.common.PacketConfirm;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.Map.Entry;
 import java.util.TreeMap;
@@ -22,7 +22,7 @@ public class ClientHandlerConfirm extends ClientMessageHandler<PacketConfirm>
      * @param packet
      */
     @Override
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public void run(EntityPlayerSP entityPlayerSP, PacketConfirm packet)
     {
         switch(packet.gui)

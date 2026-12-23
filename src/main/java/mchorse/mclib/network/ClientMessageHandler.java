@@ -4,8 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * This class passes operation from Netty to Minecraft (Client) Thread. Also
@@ -16,11 +16,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  */
 public abstract class ClientMessageHandler<T extends IMessage> extends AbstractMessageHandler<T>
 {
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public abstract void run(final EntityPlayerSP player, final T message);
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public IMessage handleClientMessage(final T message)
     {
         Minecraft.getMinecraft().addScheduledTask(new Runnable()

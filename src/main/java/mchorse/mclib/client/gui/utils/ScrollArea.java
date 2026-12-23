@@ -6,8 +6,8 @@ import mchorse.mclib.client.gui.framework.elements.utils.GuiDraw;
 import mchorse.mclib.utils.ColorUtils;
 import mchorse.mclib.utils.MathUtils;
 import net.minecraft.client.gui.Gui;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * Scrollable area
@@ -181,7 +181,7 @@ public class ScrollArea extends Area
 
     /* GUI code for easier manipulations */
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public boolean mouseClicked(GuiContext context)
     {
         return this.mouseClicked(context.mouseX, context.mouseY);
@@ -216,7 +216,7 @@ public class ScrollArea extends Area
         return isInside;
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public boolean mouseScroll(GuiContext context)
     {
         return this.mouseScroll(context.mouseX, context.mouseY, context.mouseWheel);
@@ -238,7 +238,7 @@ public class ScrollArea extends Area
         return isInside && (this.cancelScrollEdge || lastScroll != this.scroll);
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public void mouseReleased(GuiContext context)
     {
         this.mouseReleased(context.mouseX, context.mouseY);
@@ -252,7 +252,7 @@ public class ScrollArea extends Area
         this.dragging = false;
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public void drag(GuiContext context)
     {
         this.drag(context.mouseX, context.mouseY);
@@ -275,7 +275,7 @@ public class ScrollArea extends Area
     /**
      * This method is responsible for drawing a scroll bar 
      */
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public void drawScrollbar()
     {
         int side = this.direction.getSide(this);

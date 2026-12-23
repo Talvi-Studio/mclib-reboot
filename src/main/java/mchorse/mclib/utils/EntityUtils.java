@@ -5,18 +5,18 @@ import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.GameType;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class EntityUtils
 {
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static GameType getGameMode()
     {
         return getGameMode(Minecraft.getMinecraft().player);
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static GameType getGameMode(EntityPlayer player)
     {
         NetworkPlayerInfo networkplayerinfo = EntityUtils.getNetworkInfo(player);
@@ -24,7 +24,7 @@ public class EntityUtils
         return networkplayerinfo == null ? GameType.SURVIVAL : networkplayerinfo.getGameType();
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static boolean isAdventureMode(EntityPlayer player)
     {
         NetworkPlayerInfo info = getNetworkInfo(player);
@@ -32,7 +32,7 @@ public class EntityUtils
         return info != null && info.getGameType() == GameType.ADVENTURE;
     }
 
-    @SideOnly(Side.CLIENT)
+    @OnlyIn(Dist.CLIENT)
     public static NetworkPlayerInfo getNetworkInfo(EntityPlayer player)
     {
         NetHandlerPlayClient connection = Minecraft.getMinecraft().getConnection();
