@@ -2,7 +2,7 @@ package mchorse.mclib.network.mclib.common;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.CompoundNBT;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 
@@ -21,7 +21,7 @@ public class PacketDropItem implements IMessage
     @Override
     public void fromBytes(ByteBuf buf)
     {
-        NBTTagCompound tagCompound = ByteBufUtils.readTag(buf);
+        CompoundNBT tagCompound = ByteBufUtils.readTag(buf);
 
         if (tagCompound != null)
         {
@@ -34,7 +34,7 @@ public class PacketDropItem implements IMessage
     {
         if (!this.stack.isEmpty())
         {
-            ByteBufUtils.writeTag(buf, this.stack.writeToNBT(new NBTTagCompound()));
+            ByteBufUtils.writeTag(buf, this.stack.writeToNBT(new CompoundNBT()));
         }
     }
 }

@@ -9,9 +9,9 @@ import mchorse.mclib.config.gui.GuiConfigPanel;
 import mchorse.mclib.utils.Interpolation;
 import mchorse.mclib.utils.MatrixUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTPrimitive;
-import net.minecraft.nbt.NBTTagInt;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.NumberNBT;
+import net.minecraft.nbt.IntNBT;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -66,15 +66,15 @@ public class ValueBoolean extends GenericValue<Boolean> implements IServerValue,
     }
 
     @Override
-    public void valueFromNBT(NBTBase tag)
+    public void valueFromNBT(INBT tag)
     {
-        if (tag instanceof NBTPrimitive)
+        if (tag instanceof NumberNBT)
         {
-            if (((NBTPrimitive) tag).getInt() == 1)
+            if (((NumberNBT) tag).getAsInt() == 1)
             {
                 this.set(true);
             }
-            else if (((NBTPrimitive) tag).getInt() == 0)
+            else if (((NumberNBT) tag).getAsInt() == 0)
             {
                 this.set(false);
             }
@@ -82,9 +82,9 @@ public class ValueBoolean extends GenericValue<Boolean> implements IServerValue,
     }
 
     @Override
-    public NBTBase valueToNBT()
+    public INBT valueToNBT()
     {
-        return new NBTTagInt(this.value ? 1 : 0);
+        return IntNBT.valueOf(this.value ? 1 : 0);
     }
 
     @Override

@@ -4,7 +4,7 @@ import com.google.gson.JsonElement;
 import io.netty.buffer.ByteBuf;
 import mchorse.mclib.utils.ICopy;
 import mchorse.mclib.utils.Interpolation;
-import net.minecraft.nbt.NBTBase;
+import net.minecraft.nbt.INBT;
 
 import javax.annotation.Nullable;
 
@@ -234,14 +234,14 @@ public abstract class GenericBaseValue<T> extends Value
      * set the value based on the specified tag
      * @param tag the tag should be the value without the necessity to search for a key
      */
-    public abstract void valueFromNBT(NBTBase tag);
+    public abstract void valueFromNBT(INBT tag);
 
     /**
-     * @return the value as instance of a subclass of {@link net.minecraft.nbt.NBTBase}.
+     * @return the value as instance of a subclass of {@link net.minecraft.nbt.INBT}.
      *         It can also return null, depending on the implementation in the subclasses.
      */
     @Nullable
-    public abstract NBTBase valueToNBT();
+    public abstract INBT valueToNBT();
 
     /**
      * @param interpolation

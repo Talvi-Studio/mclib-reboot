@@ -7,9 +7,9 @@ import mchorse.mclib.utils.Interpolation;
 import mchorse.mclib.utils.JsonUtils;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.nbt.ListNBT;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 
 import javax.annotation.Nonnull;
@@ -316,27 +316,27 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
     }
 
     @Override
-    public void valueFromNBT(NBTBase tag)
+    public void valueFromNBT(INBT tag)
     {
-        if (tag instanceof NBTTagList)
+        if (tag instanceof ListNBT)
         {
-            NBTTagList items = (NBTTagList) tag;
+            ListNBT items = (ListNBT) tag;
 
-            for (int i = 0; i < items.tagCount() && i < this.value.length; i++)
+            for (int i = 0; i < items.size() && i < this.value.length; i++)
             {
-                this.value[i] = new ItemStack(items.getCompoundTagAt(i));
+                this.value[i] = new ItemStack(items.getCompound(i));
             }
         }
     }
 
     @Override
-    public NBTBase valueToNBT()
+    public INBT valueToNBT()
     {
-        NBTTagList list = new NBTTagList();
+        ListNBT list = new ListNBT();
 
         for (int i = 0; i < this.value.length; i++)
         {
-            NBTTagCompound tag = new NBTTagCompound();
+            CompoundNBT tag = new CompoundNBT();
             ItemStack stack = this.value[i];
 
             if (!stack.isEmpty())
@@ -344,7 +344,7 @@ public class ValueItemSlots extends GenericValue<ItemStack[]>
                 stack.writeToNBT(tag);
             }
 
-            list.appendTag(tag);
+            list.add(tag);
         }
 
         return list;

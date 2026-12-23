@@ -28,8 +28,8 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.nbt.JsonToNBT;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.util.ChatAllowedCharacters;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
@@ -155,9 +155,9 @@ public class GuiTexturePicker extends GuiElement
 
         try
         {
-            NBTTagCompound compound = JsonToNBT.getTagFromJson(GuiScreen.getClipboardString());
+            CompoundNBT compound = JsonToNBT.parseTag(GuiScreen.getClipboardString());
 
-            location = RLUtils.create(compound.getTag("RL"));
+            location = RLUtils.create(compound.get("RL"));
         }
         catch (Exception e)
         {}
@@ -167,7 +167,7 @@ public class GuiTexturePicker extends GuiElement
 
     private void copyRL()
     {
-        NBTBase location = RLUtils.writeNbt(this.multiRL != null ? this.multiRL : this.current);
+        INBT location = RLUtils.writeNbt(this.multiRL != null ? this.multiRL : this.current);
 
         if (location == null)
         {
@@ -175,9 +175,9 @@ public class GuiTexturePicker extends GuiElement
         }
         else
         {
-            NBTTagCompound tag = new NBTTagCompound();
+            CompoundNBT tag = new CompoundNBT();
 
-            tag.setTag("RL", location);
+            tag.put("RL", location);
 
             GuiScreen.setClipboardString(tag.toString());
         }

@@ -39,3 +39,21 @@ or publish a JAR until the port is implemented and tested.
 
 Keep every original feature in the compatibility matrix, including these hooks.
 The legacy ASM implementation is not functional under the new build yet.
+
+
+### Patch 0004 - NBT migration
+
+- Migrated legacy Minecraft 1.12.2 NBT classes to 1.16.5.
+- Adapted NBT constructors, factories and serialization methods.
+- Preserved existing serialized NBT key names.
+- Removed `NBTUtils.readInfiniteTag(ByteBuf)`.
+- Reason: unbounded NBT deserialization and no internal callers.
+- Preserved all four float-list and vector utility methods.
+- Legacy API removal approved by the maintainer on 2026-12-23.
+- External consumers must migrate to bounded NBT deserialization.
+- External compatibility and runtime serialization tests are pending.
+
+Compiler diagnostics:
+- Before: 2020
+- After: 1832
+- Reduction: 188

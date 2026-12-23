@@ -7,8 +7,8 @@ import mchorse.mclib.McLib;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.SimpleResource;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTTagString;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.StringNBT;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -98,7 +98,7 @@ public class RLUtils
         return new TextureLocation(domain, path);
     }
 
-    public static ResourceLocation create(NBTBase base)
+    public static ResourceLocation create(INBT base)
     {
         ResourceLocation location = MultiResourceLocation.from(base);
 
@@ -107,9 +107,9 @@ public class RLUtils
             return location;
         }
 
-        if (base instanceof NBTTagString)
+        if (base instanceof StringNBT)
         {
-            return create(((NBTTagString) base).getString());
+            return create(((StringNBT) base).getAsString());
         }
 
         return null;
@@ -132,7 +132,7 @@ public class RLUtils
         return null;
     }
 
-    public static NBTBase writeNbt(ResourceLocation location)
+    public static INBT writeNbt(ResourceLocation location)
     {
         if (location instanceof IWritableLocation)
         {
@@ -140,7 +140,7 @@ public class RLUtils
         }
         else if (location != null)
         {
-            return new NBTTagString(location.toString());
+            return StringNBT.valueOf(location.toString());
         }
 
         return null;

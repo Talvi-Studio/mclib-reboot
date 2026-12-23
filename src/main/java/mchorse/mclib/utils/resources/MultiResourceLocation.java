@@ -3,8 +3,8 @@ package mchorse.mclib.utils.resources;
 import com.google.common.base.Objects;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.ListNBT;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.ArrayList;
@@ -35,11 +35,11 @@ public class MultiResourceLocation extends ResourceLocation implements IWritable
         this.children.add(new FilteredResourceLocation(RLUtils.create(resourceDomainIn, resourcePathIn)));
     }
 
-    public static MultiResourceLocation from(NBTBase nbt)
+    public static MultiResourceLocation from(INBT nbt)
     {
-        NBTTagList list = nbt instanceof NBTTagList ? (NBTTagList) nbt : null;
+        ListNBT list = nbt instanceof ListNBT ? (ListNBT) nbt : null;
 
-        if (list == null || list.hasNoTags())
+        if (list == null || list.isEmpty())
         {
             return null;
         }
@@ -140,11 +140,11 @@ public class MultiResourceLocation extends ResourceLocation implements IWritable
     }
 
     @Override
-    public void fromNbt(NBTBase nbt) throws Exception
+    public void fromNbt(INBT nbt) throws Exception
     {
-        NBTTagList list = (NBTTagList) nbt;
+        ListNBT list = (ListNBT) nbt;
 
-        for (int i = 0; i < list.tagCount(); i++)
+        for (int i = 0; i < list.size(); i++)
         {
             FilteredResourceLocation location = FilteredResourceLocation.from(list.get(i));
 
@@ -172,17 +172,17 @@ public class MultiResourceLocation extends ResourceLocation implements IWritable
     }
 
     @Override
-    public NBTBase writeNbt()
+    public INBT writeNbt()
     {
-        NBTTagList list = new NBTTagList();
+        ListNBT list = new ListNBT();
 
         for (FilteredResourceLocation child : this.children)
         {
-            NBTBase tag = child.writeNbt();
+            INBT tag = child.writeNbt();
 
             if (tag != null)
             {
-                list.appendTag(tag);
+                list.add(tag);
             }
         }
 

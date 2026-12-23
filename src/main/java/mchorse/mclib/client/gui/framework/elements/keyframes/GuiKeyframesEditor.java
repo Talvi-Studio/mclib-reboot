@@ -24,8 +24,8 @@ import mchorse.mclib.utils.keyframes.KeyframeInterpolation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.nbt.JsonToNBT;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.nbt.ListNBT;
 import net.minecraftforge.common.util.Constants;
 import org.lwjgl.input.Keyboard;
 
@@ -225,14 +225,14 @@ public abstract class GuiKeyframesEditor<T extends GuiKeyframeElement> extends G
     {
         try
         {
-            NBTTagCompound tag = JsonToNBT.getTagFromJson(GuiScreen.getClipboardString());
+            CompoundNBT tag = JsonToNBT.parseTag(GuiScreen.getClipboardString());
             Map<String, List<Keyframe>> temp = new HashMap<String, List<Keyframe>>();
 
-            for (String key : tag.getKeySet())
+            for (String key : tag.getAllKeys())
             {
-                NBTTagList list = tag.getTagList(key, Constants.NBT.TAG_COMPOUND);
+                ListNBT list = tag.getList(key, Constants.NBT.TAG_COMPOUND);
 
-                for (int i = 0, c = list.tagCount(); i < c; i++)
+                for (int i = 0, c = list.size(); i < c; i++)
                 {
                     List<Keyframe> keyframes = temp.get(key);
 
@@ -245,7 +245,7 @@ public abstract class GuiKeyframesEditor<T extends GuiKeyframeElement> extends G
 
                     Keyframe keyframe = new Keyframe();
 
-                    keyframe.fromNBT(list.getCompoundTagAt(i));
+                    keyframe.fromNBT(list.getCompound(i));
                     keyframes.add(keyframe);
                 }
             }
@@ -266,7 +266,7 @@ public abstract class GuiKeyframesEditor<T extends GuiKeyframeElement> extends G
      */
     private void copyKeyframes()
     {
-        NBTTagCompound keyframes = new NBTTagCompound();
+        CompoundNBT keyframes = new CompoundNBT();
 
         for (GuiSheet sheet : this.graph.getSheets())
         {
@@ -274,18 +274,18 @@ public abstract class GuiKeyframesEditor<T extends GuiKeyframeElement> extends G
 
             if (c > 0)
             {
-                NBTTagList list = new NBTTagList();
+                ListNBT list = new ListNBT();
 
                 for (int i = 0; i < c; i++)
                 {
                     Keyframe keyframe = sheet.channel.get(sheet.selected.get(i));
 
-                    list.appendTag(keyframe.toNBT());
+                    list.add(keyframe.toNBT());
                 }
 
-                if (list.tagCount() > 0)
+                if (list.size() > 0)
                 {
-                    keyframes.setTag(sheet.id, list);
+                    keyframes.put(sheet.id, list);
                 }
             }
         }

@@ -12,8 +12,8 @@ import mchorse.mclib.config.gui.GuiConfigPanel;
 import mchorse.mclib.utils.Interpolation;
 import mchorse.mclib.utils.resources.RLUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.api.distmarker.Dist;
@@ -130,14 +130,14 @@ public class ValueRL extends GenericValue<ResourceLocation> implements IServerVa
     }
 
     @Override
-    public void valueFromNBT(NBTBase tag)
+    public void valueFromNBT(INBT tag)
     {
         this.set(RLUtils.create(tag));
     }
 
     @Override
     @Nullable
-    public NBTBase valueToNBT()
+    public INBT valueToNBT()
     {
         return RLUtils.writeNbt(this.value);
     }
@@ -182,9 +182,9 @@ public class ValueRL extends GenericValue<ResourceLocation> implements IServerVa
     {
         if (buffer.readBoolean())
         {
-            NBTTagCompound tag = ByteBufUtils.readTag(buffer);
+            CompoundNBT tag = ByteBufUtils.readTag(buffer);
 
-            return RLUtils.create(tag.getTag("RL"));
+            return RLUtils.create(tag.get("RL"));
         }
 
         return null;
@@ -217,9 +217,9 @@ public class ValueRL extends GenericValue<ResourceLocation> implements IServerVa
 
         if (rl != null)
         {
-            NBTTagCompound tag = new NBTTagCompound();
+            CompoundNBT tag = new CompoundNBT();
 
-            tag.setTag("RL", RLUtils.writeNbt(rl));
+            tag.put("RL", RLUtils.writeNbt(rl));
             ByteBufUtils.writeTag(buffer, tag);
         }
     }

@@ -15,9 +15,9 @@ import mchorse.mclib.config.gui.GuiConfigPanel;
 import mchorse.mclib.utils.ColorUtils;
 import mchorse.mclib.utils.Interpolation;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTPrimitive;
-import net.minecraft.nbt.NBTTagInt;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.NumberNBT;
+import net.minecraft.nbt.IntNBT;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -170,18 +170,18 @@ public class ValueInt extends GenericNumberValue<Integer> implements IServerValu
     }
 
     @Override
-    public void valueFromNBT(NBTBase tag)
+    public void valueFromNBT(INBT tag)
     {
-        if (tag instanceof NBTPrimitive)
+        if (tag instanceof NumberNBT)
         {
-            this.set(((NBTPrimitive) tag).getInt());
+            this.set(((NumberNBT) tag).getAsInt());
         }
     }
 
     @Override
-    public NBTBase valueToNBT()
+    public INBT valueToNBT()
     {
-        return new NBTTagInt(this.value);
+        return IntNBT.valueOf(this.value);
     }
 
     @Override

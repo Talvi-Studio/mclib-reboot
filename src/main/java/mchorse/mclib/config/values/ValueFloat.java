@@ -10,9 +10,9 @@ import mchorse.mclib.client.gui.utils.keys.IKey;
 import mchorse.mclib.config.gui.GuiConfigPanel;
 import mchorse.mclib.utils.Interpolation;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTPrimitive;
-import net.minecraft.nbt.NBTTagFloat;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.NumberNBT;
+import net.minecraft.nbt.FloatNBT;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -81,18 +81,18 @@ public class ValueFloat extends GenericNumberValue<Float> implements IServerValu
     }
 
     @Override
-    public void valueFromNBT(NBTBase tag)
+    public void valueFromNBT(INBT tag)
     {
-        if (tag instanceof NBTPrimitive)
+        if (tag instanceof NumberNBT)
         {
-            this.set(((NBTPrimitive) tag).getFloat());
+            this.set(((NumberNBT) tag).getAsFloat());
         }
     }
 
     @Override
-    public NBTBase valueToNBT()
+    public INBT valueToNBT()
     {
-        return new NBTTagFloat(this.value);
+        return FloatNBT.valueOf(this.value);
     }
 
     @Override

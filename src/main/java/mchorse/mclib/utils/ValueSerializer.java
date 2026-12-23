@@ -7,8 +7,8 @@ import mchorse.mclib.config.values.GenericBaseValue;
 import mchorse.mclib.config.values.GenericValue;
 import mchorse.mclib.network.IByteBufSerializable;
 import mchorse.mclib.network.INBTSerializable;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.CompoundNBT;
 
 import java.util.*;
 
@@ -285,10 +285,10 @@ public class ValueSerializer implements IByteBufSerializable, INBTSerializable, 
     }
 
     /**
-     * Calls {@link GenericBaseValue#valueFromNBT(NBTBase)}
+     * Calls {@link GenericBaseValue#valueFromNBT(INBT)}
      */
     @Override
-    public void fromNBT(NBTTagCompound tag)
+    public void fromNBT(CompoundNBT tag)
     {
         for (Map.Entry<String, String> entry : this.nbtMap.entrySet())
         {
@@ -296,9 +296,9 @@ public class ValueSerializer implements IByteBufSerializable, INBTSerializable, 
             GenericBaseValue<?> value = packet.value;
             String key = entry.getKey();
 
-            if (tag.hasKey(key))
+            if (tag.contains(key))
             {
-                value.valueFromNBT(tag.getTag(key));
+                value.valueFromNBT(tag.get(key));
             }
         }
     }
@@ -308,7 +308,7 @@ public class ValueSerializer implements IByteBufSerializable, INBTSerializable, 
      * Serializes always, if the value has been registered with alwaysWrite flag true.
      */
     @Override
-    public NBTTagCompound toNBT(NBTTagCompound tag)
+    public CompoundNBT toNBT(CompoundNBT tag)
     {
         for (Map.Entry<String, String> entry : this.nbtMap.entrySet())
         {
@@ -320,7 +320,7 @@ public class ValueSerializer implements IByteBufSerializable, INBTSerializable, 
                 continue;
             }
 
-            tag.setTag(entry.getKey(), value.valueToNBT());
+            tag.put(entry.getKey(), value.valueToNBT());
         }
 
         return tag;

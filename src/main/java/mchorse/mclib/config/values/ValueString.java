@@ -13,10 +13,10 @@ import mchorse.mclib.utils.Interpolation;
 import mchorse.mclib.utils.MatrixUtils;
 import mchorse.mclib.utils.resources.RLUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTPrimitive;
-import net.minecraft.nbt.NBTTagDouble;
-import net.minecraft.nbt.NBTTagString;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.NumberNBT;
+import net.minecraft.nbt.DoubleNBT;
+import net.minecraft.nbt.StringNBT;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.api.distmarker.Dist;
@@ -72,18 +72,18 @@ public class ValueString extends GenericValue<String> implements IServerValue, I
     }
 
     @Override
-    public void valueFromNBT(NBTBase tag)
+    public void valueFromNBT(INBT tag)
     {
-        if (tag instanceof NBTTagString)
+        if (tag instanceof StringNBT)
         {
-            this.set(((NBTTagString) tag).getString());
+            this.set(((StringNBT) tag).getAsString());
         }
     }
 
     @Override
-    public NBTBase valueToNBT()
+    public INBT valueToNBT()
     {
-        return new NBTTagString(this.value == null ? "" : this.value);
+        return StringNBT.valueOf(this.value == null ? "" : this.value);
     }
 
     @Override

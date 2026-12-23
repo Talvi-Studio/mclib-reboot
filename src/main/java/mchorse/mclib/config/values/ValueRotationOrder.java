@@ -5,8 +5,8 @@ import com.google.gson.JsonPrimitive;
 import io.netty.buffer.ByteBuf;
 import mchorse.mclib.utils.Interpolation;
 import mchorse.mclib.utils.MatrixUtils.RotationOrder;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTTagByte;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.ByteNBT;
 
 import javax.annotation.Nonnull;
 
@@ -69,18 +69,18 @@ public class ValueRotationOrder extends GenericValue<RotationOrder>
     }
 
     @Override
-    public void valueFromNBT(NBTBase tag)
+    public void valueFromNBT(INBT tag)
     {
-        if (tag instanceof NBTTagByte)
+        if (tag instanceof ByteNBT)
         {
-            this.set(RotationOrder.values()[((NBTTagByte) tag).getByte()]);
+            this.set(RotationOrder.values()[((ByteNBT) tag).getAsByte()]);
         }
     }
 
     @Override
-    public NBTBase valueToNBT()
+    public INBT valueToNBT()
     {
-        return new NBTTagByte((byte) this.value.ordinal());
+        return ByteNBT.valueOf((byte) this.value.ordinal());
     }
 
     @Override

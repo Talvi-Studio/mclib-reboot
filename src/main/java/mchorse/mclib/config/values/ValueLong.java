@@ -13,10 +13,10 @@ import mchorse.mclib.utils.Color;
 import mchorse.mclib.utils.Interpolation;
 import mchorse.mclib.utils.MathUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTPrimitive;
-import net.minecraft.nbt.NBTTagDouble;
-import net.minecraft.nbt.NBTTagLong;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.NumberNBT;
+import net.minecraft.nbt.DoubleNBT;
+import net.minecraft.nbt.LongNBT;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -87,18 +87,18 @@ public class ValueLong extends GenericNumberValue<Long> implements IServerValue,
     }
 
     @Override
-    public void valueFromNBT(NBTBase tag)
+    public void valueFromNBT(INBT tag)
     {
-        if (tag instanceof NBTPrimitive)
+        if (tag instanceof NumberNBT)
         {
-            this.set(((NBTPrimitive) tag).getLong());
+            this.set(((NumberNBT) tag).getAsLong());
         }
     }
 
     @Override
-    public NBTBase valueToNBT()
+    public INBT valueToNBT()
     {
-        return new NBTTagLong(this.value);
+        return LongNBT.valueOf(this.value);
     }
 
     @Override

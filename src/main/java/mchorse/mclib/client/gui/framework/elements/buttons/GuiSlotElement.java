@@ -94,7 +94,7 @@ public class GuiSlotElement extends GuiClickElement<ItemStack>
 
         try
         {
-            ItemStack stack = new ItemStack(JsonToNBT.getTagFromJson(GuiScreen.getClipboardString()));
+            ItemStack stack = new ItemStack(JsonToNBT.parseTag(GuiScreen.getClipboardString()));
 
             if (!stack.isEmpty())
             {

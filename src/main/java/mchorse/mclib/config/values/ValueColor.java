@@ -5,10 +5,10 @@ import com.google.gson.JsonPrimitive;
 import io.netty.buffer.ByteBuf;
 import mchorse.mclib.utils.Color;
 import mchorse.mclib.utils.Interpolation;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.nbt.NBTPrimitive;
-import net.minecraft.nbt.NBTTagFloat;
-import net.minecraft.nbt.NBTTagInt;
+import net.minecraft.nbt.INBT;
+import net.minecraft.nbt.NumberNBT;
+import net.minecraft.nbt.FloatNBT;
+import net.minecraft.nbt.IntNBT;
 
 import javax.annotation.Nullable;
 
@@ -84,19 +84,19 @@ public class ValueColor extends GenericValue<Color>
     }
 
     @Override
-    public void valueFromNBT(NBTBase tag)
+    public void valueFromNBT(INBT tag)
     {
-        if (tag instanceof NBTTagInt)
+        if (tag instanceof IntNBT)
         {
-            this.set(new Color(((NBTTagInt) tag).getInt()));
+            this.set(new Color(((IntNBT) tag).getAsInt()));
         }
     }
 
     @Nullable
     @Override
-    public NBTBase valueToNBT()
+    public INBT valueToNBT()
     {
-        return new NBTTagInt(this.value.getRGBAColor());
+        return IntNBT.valueOf(this.value.getRGBAColor());
     }
 
     public Color interpolate(Interpolation interpolation, GenericBaseValue<?> to, float factor)
