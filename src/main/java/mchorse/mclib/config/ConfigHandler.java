@@ -3,7 +3,7 @@ package mchorse.mclib.config;
 import mchorse.mclib.McLib;
 import mchorse.mclib.network.mclib.Dispatcher;
 import mchorse.mclib.network.mclib.common.PacketConfig;
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
@@ -15,7 +15,7 @@ public class ConfigHandler
     {
         MinecraftServer server = event.player.getServer();
 
-        if (server == null || server.isSinglePlayer() || !(event.player instanceof EntityPlayerMP))
+        if (server == null || server.isSinglePlayer() || !(event.player instanceof ServerPlayerEntity))
         {
             return;
         }
@@ -24,7 +24,7 @@ public class ConfigHandler
         {
             if (config.hasSyncable())
             {
-                Dispatcher.sendTo(new PacketConfig(config.filterSyncable(), true), (EntityPlayerMP) event.player);
+                Dispatcher.sendTo(new PacketConfig(config.filterSyncable(), true), (ServerPlayerEntity) event.player);
             }
         }
     }

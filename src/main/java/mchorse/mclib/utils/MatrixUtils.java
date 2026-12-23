@@ -353,9 +353,9 @@ public class MatrixUtils
         Matrix4d cameraTrans = new Matrix4d();
 
         cameraTrans.setIdentity();
-        cameraTrans.m03 = Interpolations.lerp(renderViewEntity.lastTickPosX, renderViewEntity.posX, Minecraft.getMinecraft().getRenderPartialTicks());
-        cameraTrans.m13 = Interpolations.lerp(renderViewEntity.lastTickPosY, renderViewEntity.posY, Minecraft.getMinecraft().getRenderPartialTicks());
-        cameraTrans.m23 = Interpolations.lerp(renderViewEntity.lastTickPosZ, renderViewEntity.posZ, Minecraft.getMinecraft().getRenderPartialTicks());
+        cameraTrans.m03 = Interpolations.lerp(renderViewEntity.xOld, renderViewEntity.getX(), Minecraft.getMinecraft().getRenderPartialTicks());
+        cameraTrans.m13 = Interpolations.lerp(renderViewEntity.yOld, renderViewEntity.getY(), Minecraft.getMinecraft().getRenderPartialTicks());
+        cameraTrans.m23 = Interpolations.lerp(renderViewEntity.zOld, renderViewEntity.getZ(), Minecraft.getMinecraft().getRenderPartialTicks());
 
         parent.mul(cameraTrans, parent);
 

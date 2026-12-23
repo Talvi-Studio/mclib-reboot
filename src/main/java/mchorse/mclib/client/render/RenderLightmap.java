@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.entity.RenderLivingBase;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -16,7 +16,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  * without having to resort to straight copy-pasting the code.
  */
 @OnlyIn(Dist.CLIENT)
-public class RenderLightmap extends RenderLivingBase<EntityLivingBase>
+public class RenderLightmap extends RenderLivingBase<LivingEntity>
 {
     /**
      * Private instance 
@@ -33,12 +33,12 @@ public class RenderLightmap extends RenderLivingBase<EntityLivingBase>
         return instance;
     }
 
-    public static boolean canRenderNamePlate(EntityLivingBase entity)
+    public static boolean canRenderNamePlate(LivingEntity entity)
     {
         return getInstance().canRenderName(entity);
     }
 
-    public static boolean set(EntityLivingBase entity, float partialTicks)
+    public static boolean set(LivingEntity entity, float partialTicks)
     {
         return getInstance().setBrightness(entity, partialTicks, true);
     }
@@ -54,13 +54,13 @@ public class RenderLightmap extends RenderLivingBase<EntityLivingBase>
     }
 
     @Override
-    protected int getColorMultiplier(EntityLivingBase entitylivingbaseIn, float lightBrightness, float partialTickTime)
+    protected int getColorMultiplier(LivingEntity entitylivingbaseIn, float lightBrightness, float partialTickTime)
     {
         return 0;
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityLivingBase entity)
+    protected ResourceLocation getEntityTexture(LivingEntity entity)
     {
         return null;
     }

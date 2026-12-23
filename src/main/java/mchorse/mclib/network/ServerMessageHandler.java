@@ -1,6 +1,6 @@
 package mchorse.mclib.network;
 
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -15,10 +15,10 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
  */
 public abstract class ServerMessageHandler<T extends IMessage> extends AbstractMessageHandler<T>
 {
-    public abstract void run(final EntityPlayerMP player, final T message);
+    public abstract void run(final ServerPlayerEntity player, final T message);
 
     @Override
-    public IMessage handleServerMessage(final EntityPlayerMP player, final T message)
+    public IMessage handleServerMessage(final ServerPlayerEntity player, final T message)
     {
         player.getServer().addScheduledTask(new Runnable()
         {
@@ -42,9 +42,9 @@ public abstract class ServerMessageHandler<T extends IMessage> extends AbstractM
      * Safe way to get a tile entity on the server without exposing code 
      * to ACG (Arbitrary Chunk Generation) exploit (thanks to Paul Fulham)
      */
-    protected TileEntity getTE(EntityPlayerMP player, BlockPos pos)
+    protected TileEntity getTE(ServerPlayerEntity player, BlockPos pos)
     {
-        World world = player.getEntityWorld();
+        World world = player.getCommandSenderWorld();
 
         if (world.isBlockLoaded(pos))
         {

@@ -7,7 +7,7 @@ import mchorse.mclib.config.gui.GuiConfigPanel;
 import mchorse.mclib.network.ClientMessageHandler;
 import mchorse.mclib.network.mclib.common.PacketConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.entity.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -16,7 +16,7 @@ public class ClientHandlerConfig extends ClientMessageHandler<PacketConfig>
 {
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void run(EntityPlayerSP player, PacketConfig message)
+    public void run(ClientPlayerEntity player, PacketConfig message)
     {
         if (message.overwrite)
         {

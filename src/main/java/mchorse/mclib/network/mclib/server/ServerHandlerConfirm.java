@@ -2,7 +2,7 @@ package mchorse.mclib.network.mclib.server;
 
 import mchorse.mclib.network.ServerMessageHandler;
 import mchorse.mclib.network.mclib.common.PacketConfirm;
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.player.ServerPlayerEntity;
 
 import java.util.Map.Entry;
 import java.util.TreeMap;
@@ -13,7 +13,7 @@ public class ServerHandlerConfirm extends ServerMessageHandler<PacketConfirm>
     private static TreeMap<Integer, Consumer<Boolean>> consumers = new TreeMap<Integer, Consumer<Boolean>>();
 
     @Override
-    public void run(EntityPlayerMP entityPlayerMP, PacketConfirm packetConfirm)
+    public void run(ServerPlayerEntity entityPlayerMP, PacketConfirm packetConfirm)
     {
         if (consumers.containsKey(packetConfirm.consumerID))
         {

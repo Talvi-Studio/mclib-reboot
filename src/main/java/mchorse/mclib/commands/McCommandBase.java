@@ -8,8 +8,8 @@ import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.util.text.TextFormatting;
 
 import java.util.List;
@@ -42,13 +42,13 @@ public abstract class McCommandBase extends CommandBase
 
     public ITextComponent getUsageMessage(ICommandSender sender)
     {
-        ITextComponent message = new TextComponentTranslation(this.getProcessedSyntax());
+        ITextComponent message = new TranslationTextComponent(this.getProcessedSyntax());
 
         message.getStyle().setColor(TextFormatting.WHITE);
 
         return message
-            .appendSibling(new TextComponentString("\n\n"))
-            .appendSibling(new TextComponentTranslation(this.getUsage(sender)));
+            .appendSibling(new StringTextComponent("\n\n"))
+            .appendSibling(new TranslationTextComponent(this.getUsage(sender)));
     }
 
     /**

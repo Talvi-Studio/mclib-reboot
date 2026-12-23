@@ -1,10 +1,12 @@
 package mchorse.mclib.utils;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.EntityRayTraceResult;
+import net.minecraft.util.math.RayTraceContext;
+import net.minecraft.util.math.vector.Vector3d;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -18,7 +20,7 @@ public class RayTracing
     {
         RayTraceResult result = rayTraceWithEntity(input, maxReach);
 
-        return result.typeOfHit == RayTraceResult.Type.ENTITY ? result.entityHit : null;
+        return result instanceof EntityRayTraceResult ? ((EntityRayTraceResult) result).getEntity() : null;
     }
 
     /**
@@ -30,24 +32,24 @@ public class RayTracing
         double blockDistance = maxReach;
 
         RayTraceResult result = rayTrace(input, maxReach, 1.0F);
-        Vec3d eyes = new Vec3d(input.posX, input.posY + input.getEyeHeight(), input.posZ);
+        Vector3d eyes = new Vector3d(input.getX(), input.getY() + input.getEyeHeight(), input.getZ());
 
-        if (result != null)
+        if (result != null && result.getType() == RayTraceResult.Type.BLOCK)
         {
-            blockDistance = result.hitVec.distanceTo(eyes);
+            blockDistance = result.getLocation().distanceTo(eyes);
         }
 
-        Vec3d look = input.getLook(1.0F);
-        Vec3d max = eyes.addVector(look.x * maxReach, look.y * maxReach, look.z * maxReach);
-        Vec3d hit = null;
+        Vector3d look = input.getViewVector(1.0F);
+        Vector3d max = eyes.add(look.x * maxReach, look.y * maxReach, look.z * maxReach);
+        Vector3d hit = null;
         Entity target = null;
 
         float area = 1.0F;
 
-        List<Entity> list = input.world.getEntitiesInAABBexcluding(input, input.getEntityBoundingBox().expand(look.x * maxReach, look.y * maxReach, look.z * maxReach).grow(area, area, area), new Predicate<Entity>()
+        List<Entity> list = input.level.getEntities(input, input.getBoundingBox().expandTowards(look.x * maxReach, look.y * maxReach, look.z * maxReach).inflate(area, area, area), new Predicate<Entity>()
         {
             @Override
-            public boolean apply(@Nullable Entity entity)
+            public boolean test(@Nullable Entity entity)
             {
                 return entity != null && entity.canBeCollidedWith();
             }
@@ -64,35 +66,35 @@ public class RayTracing
                 continue;
             }
 
-            AxisAlignedBB aabb = entity.getEntityBoundingBox().grow(entity.getCollisionBorderSize());
-            RayTraceResult intercept = aabb.calculateIntercept(eyes, max);
+            AxisAlignedBB aabb = entity.getBoundingBox().inflate(entity.getPickRadius());
+            Vector3d intercept = aabb.clip(eyes, max).orElse(null);
 
             if (aabb.contains(eyes))
             {
                 if (entityDistance >= 0.0D)
                 {
-                    hit = intercept == null ? eyes : intercept.hitVec;
+                    hit = intercept == null ? eyes : intercept;
                     target = entity;
                     entityDistance = 0.0D;
                 }
             }
             else if (intercept != null)
             {
-                double eyesDistance = eyes.distanceTo(intercept.hitVec);
+                double eyesDistance = eyes.distanceTo(intercept);
 
                 if (eyesDistance < entityDistance || entityDistance == 0.0D)
                 {
-                    if (entity.getLowestRidingEntity() == input.getLowestRidingEntity() && !input.canRiderInteract())
+                    if (entity.getRootVehicle() == input.getRootVehicle() && !input.canRiderInteract())
                     {
                         if (entityDistance == 0.0D)
                         {
-                            hit = intercept.hitVec;
+                            hit = intercept;
                             target = entity;
                         }
                     }
                     else
                     {
-                        hit = intercept.hitVec;
+                        hit = intercept;
                         target = entity;
                         entityDistance = eyesDistance;
                     }
@@ -102,7 +104,7 @@ public class RayTracing
 
         if (target != null)
         {
-            result = new RayTraceResult(target, hit);
+            result = new EntityRayTraceResult(target, hit);
         }
 
         return result;
@@ -114,10 +116,10 @@ public class RayTracing
      */
     public static RayTraceResult rayTrace(Entity input, double blockReachDistance, float partialTicks)
     {
-        Vec3d eyePos = new Vec3d(input.posX, input.posY + input.getEyeHeight(), input.posZ);
-        Vec3d eyeDir = input.getLook(partialTicks);
-        Vec3d eyeReach = eyePos.addVector(eyeDir.x * blockReachDistance, eyeDir.y * blockReachDistance, eyeDir.z * blockReachDistance);
+        Vector3d eyePos = new Vector3d(input.getX(), input.getY() + input.getEyeHeight(), input.getZ());
+        Vector3d eyeDir = input.getViewVector(partialTicks);
+        Vector3d eyeReach = eyePos.add(eyeDir.x * blockReachDistance, eyeDir.y * blockReachDistance, eyeDir.z * blockReachDistance);
 
-        return input.world.rayTraceBlocks(eyePos, eyeReach, false, false, true);
+        return input.level.clip(new RayTraceContext(eyePos, eyeReach, RayTraceContext.BlockMode.OUTLINE, RayTraceContext.FluidMode.NONE, input));
     }
 }

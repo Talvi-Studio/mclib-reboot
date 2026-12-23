@@ -10,7 +10,7 @@ import mchorse.mclib.client.gui.utils.Area;
 import mchorse.mclib.client.gui.utils.Icons;
 import mchorse.mclib.client.gui.utils.ScrollArea;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.entity.player.ClientPlayerEntity;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
@@ -73,7 +73,7 @@ public class GuiInventoryElement extends GuiElement
     /**
      * Draw item tooltip
      */
-    public static void drawItemTooltip(ItemStack stack, EntityPlayerSP player, FontRenderer providedFont, int x, int y)
+    public static void drawItemTooltip(ItemStack stack, ClientPlayerEntity player, FontRenderer providedFont, int x, int y)
     {
         if (stack.isEmpty())
         {

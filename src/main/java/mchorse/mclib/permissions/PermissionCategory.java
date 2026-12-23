@@ -2,8 +2,8 @@ package mchorse.mclib.permissions;
 
 import io.netty.buffer.ByteBuf;
 import mchorse.mclib.network.IByteBufSerializable;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.server.permission.DefaultPermissionLevel;
 import net.minecraftforge.server.permission.PermissionAPI;
@@ -37,7 +37,7 @@ public class PermissionCategory implements IByteBufSerializable
 
     }
 
-    public boolean playerHasPermission(EntityPlayer player)
+    public boolean playerHasPermission(PlayerEntity player)
     {
         return PermissionAPI.hasPermission(player, this.toString());
     }

@@ -270,11 +270,11 @@ public class RenderingUtils
 
         transform.setIdentity();
 
-        float cYaw = - Interpolations.lerp(camera.prevRotationYaw, camera.rotationYaw, partialTicks);
-        float cPitch = Interpolations.lerp(camera.prevRotationPitch, camera.rotationPitch, partialTicks);
-        double cX = Interpolations.lerp(camera.prevPosX, camera.posX, partialTicks);
-        double cY = Interpolations.lerp(camera.prevPosY, camera.posY, partialTicks) + camera.getEyeHeight();
-        double cZ = Interpolations.lerp(camera.prevPosZ, camera.posZ, partialTicks);
+        float cYaw = - Interpolations.lerp(camera.yRotO, camera.yRot, partialTicks);
+        float cPitch = Interpolations.lerp(camera.xRotO, camera.xRot, partialTicks);
+        double cX = Interpolations.lerp(camera.xo, camera.getX(), partialTicks);
+        double cY = Interpolations.lerp(camera.yo, camera.getY(), partialTicks) + camera.getEyeHeight();
+        double cZ = Interpolations.lerp(camera.zo, camera.getZ(), partialTicks);
 
         if (facing.isLookAt && !facing.isDirection)
         {

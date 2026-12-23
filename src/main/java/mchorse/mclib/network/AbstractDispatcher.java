@@ -2,9 +2,9 @@ package mchorse.mclib.network;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityTracker;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.world.WorldServer;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
@@ -41,18 +41,18 @@ public abstract class AbstractDispatcher
      */
     public void sendToTracked(Entity entity, IMessage message)
     {
-        EntityTracker tracker = ((WorldServer) entity.world).getEntityTracker();
+        EntityTracker tracker = ((ServerWorld) entity.world).getEntityTracker();
 
-        for (EntityPlayer player : tracker.getTrackingPlayers(entity))
+        for (PlayerEntity player : tracker.getTrackingPlayers(entity))
         {
-            this.dispatcher.sendTo(message, (EntityPlayerMP) player);
+            this.dispatcher.sendTo(message, (ServerPlayerEntity) player);
         }
     }
 
     /**
      * Send message to given player
      */
-    public void sendTo(IMessage message, EntityPlayerMP player)
+    public void sendTo(IMessage message, ServerPlayerEntity player)
     {
         this.dispatcher.sendTo(message, player);
     }

@@ -2,8 +2,8 @@ package mchorse.mclib.commands.utils;
 
 import net.minecraft.command.ICommandSender;
 import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.util.text.TextFormatting;
 
 /**
@@ -32,7 +32,7 @@ public class L10n
      */
     public void send(ICommandSender sender, String key, Object... objects)
     {
-        sender.sendMessage(new TextComponentTranslation(key, objects));
+        sender.sendMessage(new TranslationTextComponent(key, objects));
     }
 
     /**
@@ -40,7 +40,7 @@ public class L10n
      */
     public void sendColored(ICommandSender sender, TextFormatting color, String key, Object... objects)
     {
-        ITextComponent text = new TextComponentTranslation(key, objects);
+        ITextComponent text = new TranslationTextComponent(key, objects);
         text.getStyle().setColor(color);
 
         sender.sendMessage(text);
@@ -104,8 +104,8 @@ public class L10n
 
     public ITextComponent messageWithMarker(String marker, String key, Object... objects)
     {
-        ITextComponent message = new TextComponentString(marker);
-        ITextComponent string = new TextComponentTranslation(key, objects);
+        ITextComponent message = new StringTextComponent(marker);
+        ITextComponent string = new TranslationTextComponent(key, objects);
 
         string.getStyle().setColor(TextFormatting.GRAY);
 

@@ -1,9 +1,9 @@
 package mchorse.mclib.utils;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.network.NetHandlerPlayClient;
-import net.minecraft.client.network.NetworkPlayerInfo;
-import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.client.network.play.ClientPlayNetHandler;
+import net.minecraft.client.network.play.NetworkPlayerInfo;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.GameType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -17,7 +17,7 @@ public class EntityUtils
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static GameType getGameMode(EntityPlayer player)
+    public static GameType getGameMode(PlayerEntity player)
     {
         NetworkPlayerInfo networkplayerinfo = EntityUtils.getNetworkInfo(player);
 
@@ -25,7 +25,7 @@ public class EntityUtils
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static boolean isAdventureMode(EntityPlayer player)
+    public static boolean isAdventureMode(PlayerEntity player)
     {
         NetworkPlayerInfo info = getNetworkInfo(player);
 
@@ -33,9 +33,9 @@ public class EntityUtils
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static NetworkPlayerInfo getNetworkInfo(EntityPlayer player)
+    public static NetworkPlayerInfo getNetworkInfo(PlayerEntity player)
     {
-        NetHandlerPlayClient connection = Minecraft.getMinecraft().getConnection();
+        ClientPlayNetHandler connection = Minecraft.getMinecraft().getConnection();
 
         if (connection == null)
         {

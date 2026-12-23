@@ -8,10 +8,10 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.boss.EntityDragon;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.SoundEvents;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.SoundEvents;
 import net.minecraft.util.Util;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -28,7 +28,7 @@ import org.lwjgl.Sys;
 @OnlyIn(Dist.CLIENT)
 public class GuiUtils
 {
-    public static void drawModel(ModelBase model, EntityPlayer player, int x, int y, float scale)
+    public static void drawModel(ModelBase model, PlayerEntity player, int x, int y, float scale)
     {
         drawModel(model, player, x, y, scale, 1.0F);
     }
@@ -37,7 +37,7 @@ public class GuiUtils
      * Draw a {@link ModelBase} without using the {@link RenderManager} (which 
      * adds a lot of useless transformations and stuff to the screen rendering).
      */
-    public static void drawModel(ModelBase model, EntityPlayer player, int x, int y, float scale, float alpha)
+    public static void drawModel(ModelBase model, PlayerEntity player, int x, int y, float scale, float alpha)
     {
         float factor = 0.0625F;
 
@@ -62,7 +62,7 @@ public class GuiUtils
         GlStateManager.enableAlpha();
 
         model.setLivingAnimations(player, 0, 0, 0);
-        model.setRotationAngles(0, 0, player.ticksExisted, 0, 0, factor, player);
+        model.setRotationAngles(0, 0, player.tickCount, 0, 0, factor, player);
 
         GlStateManager.enableDepth();
         GlStateManager.color(1.0F, 1.0F, 1.0F, alpha);
@@ -92,7 +92,7 @@ public class GuiUtils
      * the license of minecraft's decompiled code?
      * @param alpha 
      */
-    public static void drawEntityOnScreen(int posX, int posY, float scale, EntityLivingBase ent, float alpha)
+    public static void drawEntityOnScreen(int posX, int posY, float scale, LivingEntity ent, float alpha)
     {
         GlStateManager.enableDepth();
         GlStateManager.disableBlend();
@@ -104,9 +104,9 @@ public class GuiUtils
         GlStateManager.rotate(45.0F, 0.0F, -1.0F, 0.0F);
         GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
 
-        boolean render = ent.getAlwaysRenderNameTag();
+        boolean render = ent.isCustomNameVisible();
 
-        if (ent instanceof EntityDragon)
+        if (ent instanceof EnderDragonEntity)
         {
             GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
         }
@@ -116,18 +116,18 @@ public class GuiUtils
         GlStateManager.enableRescaleNormal();
         GlStateManager.color(1.0F, 1.0F, 1.0F, alpha);
 
-        float f = ent.renderYawOffset;
-        float f1 = ent.rotationYaw;
-        float f2 = ent.rotationPitch;
-        float f3 = ent.prevRotationYawHead;
-        float f4 = ent.rotationYawHead;
+        float f = ent.yBodyRot;
+        float f1 = ent.yRot;
+        float f2 = ent.xRot;
+        float f3 = ent.yHeadRotO;
+        float f4 = ent.yHeadRot;
 
-        ent.renderYawOffset = 0;
-        ent.rotationYaw = 0;
-        ent.rotationPitch = 0;
-        ent.rotationYawHead = ent.rotationYaw;
-        ent.prevRotationYawHead = ent.rotationYaw;
-        ent.setAlwaysRenderNameTag(false);
+        ent.yBodyRot = 0;
+        ent.yRot = 0;
+        ent.xRot = 0;
+        ent.yHeadRot = ent.yRot;
+        ent.yHeadRotO = ent.yRot;
+        ent.setCustomNameVisible(false);
 
         GlStateManager.translate(0.0F, 0.0F, 0.0F);
 
@@ -137,13 +137,13 @@ public class GuiUtils
         rendermanager.renderEntity(ent, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, false);
         rendermanager.setRenderShadow(true);
 
-        ent.renderYawOffset = f;
-        ent.rotationYaw = f1;
-        ent.rotationPitch = f2;
-        ent.prevRotationYawHead = f3;
-        ent.rotationYawHead = f4;
+        ent.yBodyRot = f;
+        ent.yRot = f1;
+        ent.xRot = f2;
+        ent.yHeadRotO = f3;
+        ent.yHeadRot = f4;
 
-        ent.setAlwaysRenderNameTag(render);
+        ent.setCustomNameVisible(render);
 
         GlStateManager.popMatrix();
 
@@ -164,7 +164,7 @@ public class GuiUtils
      * Taken <s>stolen</s> from minecraft's class GuiInventory. I wonder what's
      * the license of minecraft's decompiled code?
      */
-    public static void drawEntityOnScreen(int posX, int posY, int scale, int mouseX, int mouseY, EntityLivingBase ent)
+    public static void drawEntityOnScreen(int posX, int posY, int scale, int mouseX, int mouseY, LivingEntity ent)
     {
         GlStateManager.enableColorMaterial();
         GlStateManager.pushMatrix();
@@ -172,17 +172,17 @@ public class GuiUtils
         GlStateManager.scale((-scale), scale, scale);
         GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
 
-        float f = ent.renderYawOffset;
-        float f1 = ent.rotationYaw;
-        float f2 = ent.rotationPitch;
-        float f3 = ent.prevRotationYawHead;
-        float f4 = ent.rotationYawHead;
+        float f = ent.yBodyRot;
+        float f1 = ent.yRot;
+        float f2 = ent.xRot;
+        float f3 = ent.yHeadRotO;
+        float f4 = ent.yHeadRot;
 
-        ent.renderYawOffset = (float) Math.atan(mouseX / 40.0F) * 20.0F;
-        ent.rotationYaw = (float) Math.atan(mouseX / 40.0F) * 40.0F;
-        ent.rotationPitch = -((float) Math.atan(mouseY / 40.0F)) * 20.0F;
-        ent.rotationYawHead = ent.rotationYaw;
-        ent.prevRotationYawHead = ent.rotationYaw;
+        ent.yBodyRot = (float) Math.atan(mouseX / 40.0F) * 20.0F;
+        ent.yRot = (float) Math.atan(mouseX / 40.0F) * 40.0F;
+        ent.xRot = -((float) Math.atan(mouseY / 40.0F)) * 20.0F;
+        ent.yHeadRot = ent.yRot;
+        ent.yHeadRotO = ent.yRot;
 
         GlStateManager.translate(0.0F, 0.0F, 0.0F);
 
@@ -192,11 +192,11 @@ public class GuiUtils
         rendermanager.renderEntity(ent, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, false);
         rendermanager.setRenderShadow(true);
 
-        ent.renderYawOffset = f;
-        ent.rotationYaw = f1;
-        ent.rotationPitch = f2;
-        ent.prevRotationYawHead = f3;
-        ent.rotationYawHead = f4;
+        ent.yBodyRot = f;
+        ent.yRot = f1;
+        ent.xRot = f2;
+        ent.yHeadRotO = f3;
+        ent.yHeadRot = f4;
 
         GlStateManager.popMatrix();
         RenderHelper.disableStandardItemLighting();

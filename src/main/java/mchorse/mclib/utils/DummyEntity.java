@@ -2,11 +2,12 @@ package mchorse.mclib.utils;
 
 import java.util.Arrays;
 
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.init.Items;
-import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.item.Items;
+import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumHandSide;
+import net.minecraft.util.HandSide;
 import net.minecraft.world.World;
 
 /**
@@ -15,7 +16,7 @@ import net.minecraft.world.World;
  * This class is used in model editor as a player substitution for the model
  * methods.
  */
-public class DummyEntity extends EntityLivingBase
+public class DummyEntity extends LivingEntity
 {
     private final ItemStack[] held;
     public ItemStack right;
@@ -23,7 +24,7 @@ public class DummyEntity extends EntityLivingBase
 
     public DummyEntity(World worldIn)
     {
-        super(worldIn);
+        super(EntityType.ARMOR_STAND, worldIn);
 
         this.right = new ItemStack(Items.DIAMOND_SWORD);
         this.left = new ItemStack(Items.GOLDEN_SWORD);
@@ -38,8 +39,8 @@ public class DummyEntity extends EntityLivingBase
 
     public void toggleItems(boolean toggle)
     {
-        int main = EntityEquipmentSlot.MAINHAND.getSlotIndex();
-        int off = EntityEquipmentSlot.OFFHAND.getSlotIndex();
+        int main = EquipmentSlotType.MAINHAND.ordinal();
+        int off = EquipmentSlotType.OFFHAND.ordinal();
 
         if (toggle)
         {
@@ -53,26 +54,32 @@ public class DummyEntity extends EntityLivingBase
     }
 
     @Override
-    public Iterable<ItemStack> getArmorInventoryList()
+    public Iterable<ItemStack> getHandSlots()
     {
-        return Arrays.asList(this.held);
+        return Arrays.asList(this.held).subList(0, 2);
     }
 
     @Override
-    public ItemStack getItemStackFromSlot(EntityEquipmentSlot slotIn)
+    public Iterable<ItemStack> getArmorSlots()
     {
-        return this.held[slotIn.getSlotIndex()];
+        return Arrays.asList(this.held).subList(2, 6);
     }
 
     @Override
-    public void setItemStackToSlot(EntityEquipmentSlot slotIn, ItemStack stack)
+    public ItemStack getItemBySlot(EquipmentSlotType slotIn)
     {
-        this.held[slotIn.getSlotIndex()] = stack;
+        return this.held[slotIn.ordinal()];
     }
 
     @Override
-    public EnumHandSide getPrimaryHand()
+    public void setItemSlot(EquipmentSlotType slotIn, ItemStack stack)
     {
-        return EnumHandSide.RIGHT;
+        this.held[slotIn.ordinal()] = stack;
+    }
+
+    @Override
+    public HandSide getMainArm()
+    {
+        return HandSide.RIGHT;
     }
 }

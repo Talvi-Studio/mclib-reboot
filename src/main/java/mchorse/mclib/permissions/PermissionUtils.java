@@ -4,7 +4,7 @@ import mchorse.mclib.network.mclib.Dispatcher;
 import mchorse.mclib.network.mclib.client.ClientHandlerAnswer;
 import mchorse.mclib.network.mclib.common.PacketRequestPermission;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.PlayerEntity;
 import java.util.function.Consumer;
 
 public class PermissionUtils
@@ -16,7 +16,7 @@ public class PermissionUtils
      * @param callback the callback to be executed after checking the player
      *                 or after the server has sent the permission result.
      */
-    public static void hasPermission(EntityPlayer player, PermissionCategory permission, Consumer<Boolean> callback)
+    public static void hasPermission(PlayerEntity player, PermissionCategory permission, Consumer<Boolean> callback)
     {
         if (!Minecraft.getMinecraft().world.isRemote)
         {

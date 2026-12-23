@@ -57,3 +57,25 @@ Compiler diagnostics:
 - Before: 2020
 - After: 1832
 - Reduction: 188
+
+## Patch 0005 - Minecraft entity and utility API migration
+
+Date: 2026-12-23
+
+- Migrated legacy Minecraft class references.
+- Adapted entity rotation, position and interpolation APIs.
+- Updated DummyEntity constructor and equipment handling.
+- Migrated operator permission checks.
+- Adapted block and entity ray tracing.
+- Modified 33 Java source files.
+- Reduced compiler diagnostics from 1832 to 1666.
+- Total reduction: 827 diagnostics (33.17%).
+- No remaining compiler diagnostics in DummyEntity, OpHelper and RayTracing.
+
+Runtime validation pending:
+- DummyEntity construction and attributes.
+- Equipment slot behavior.
+- Operator permission semantics.
+- Ray tracing behavior.
+- Rendering and interpolation correctness.
+

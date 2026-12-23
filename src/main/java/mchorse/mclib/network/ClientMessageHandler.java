@@ -1,8 +1,8 @@
 package mchorse.mclib.network;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.client.entity.player.ClientPlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -17,7 +17,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public abstract class ClientMessageHandler<T extends IMessage> extends AbstractMessageHandler<T>
 {
     @OnlyIn(Dist.CLIENT)
-    public abstract void run(final EntityPlayerSP player, final T message);
+    public abstract void run(final ClientPlayerEntity player, final T message);
 
     @Override
     @OnlyIn(Dist.CLIENT)
@@ -36,7 +36,7 @@ public abstract class ClientMessageHandler<T extends IMessage> extends AbstractM
     }
 
     @Override
-    public final IMessage handleServerMessage(final EntityPlayerMP player, final T message)
+    public final IMessage handleServerMessage(final ServerPlayerEntity player, final T message)
     {
         return null;
     }

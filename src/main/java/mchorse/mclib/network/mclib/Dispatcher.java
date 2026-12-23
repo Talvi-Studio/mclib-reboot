@@ -19,7 +19,7 @@ import mchorse.mclib.network.mclib.server.ServerHandlerDropItem;
 import mchorse.mclib.network.mclib.server.ServerHandlerPermissionRequest;
 import mchorse.mclib.network.mclib.server.ServerHandlerRequestConfigs;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.relauncher.Side;
 
@@ -61,7 +61,7 @@ public class Dispatcher
     /**
      * Send message to given player
      */
-    public static void sendTo(IMessage message, EntityPlayerMP player)
+    public static void sendTo(IMessage message, ServerPlayerEntity player)
     {
         DISPATCHER.sendTo(message, player);
     }

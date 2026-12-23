@@ -1,6 +1,6 @@
 package mchorse.mclib.utils;
 
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 
 import java.util.List;
@@ -14,7 +14,7 @@ public class ForgeUtils
     /**
      * @return a list of players on the server instance
      */
-    public static List<EntityPlayerMP> getServerPlayers()
+    public static List<ServerPlayerEntity> getServerPlayers()
     {
         return FMLCommonHandler.instance().getMinecraftServerInstance().getPlayerList().getPlayers();
     }

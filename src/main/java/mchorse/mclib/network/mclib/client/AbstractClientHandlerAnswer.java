@@ -7,8 +7,8 @@ import mchorse.mclib.network.mclib.Dispatcher;
 import mchorse.mclib.network.mclib.common.IAnswerRequest;
 import mchorse.mclib.network.mclib.common.PacketAnswer;
 import mchorse.mclib.utils.Consumers;
-import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.client.entity.player.ClientPlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -32,7 +32,7 @@ public abstract class AbstractClientHandlerAnswer<T extends PacketAnswer> extend
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void run(EntityPlayerSP player, PacketAnswer message)
+    public void run(ClientPlayerEntity player, PacketAnswer message)
     {
         CONSUMERS.consume(message.getCallbackID(), message.getValue());
         TIME.remove(message.getCallbackID());
@@ -106,7 +106,7 @@ public abstract class AbstractClientHandlerAnswer<T extends PacketAnswer> extend
      * @param answer
      * @param <T> the type of the registered Consumer input datatype.
      */
-    public static <T extends Serializable> void sendAnswerTo(EntityPlayerMP receiver, PacketAnswer<T> answer)
+    public static <T extends Serializable> void sendAnswerTo(ServerPlayerEntity receiver, PacketAnswer<T> answer)
     {
         Dispatcher.sendTo(answer, receiver);
     }

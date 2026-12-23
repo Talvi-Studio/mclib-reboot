@@ -6,7 +6,7 @@ import mchorse.mclib.client.gui.framework.elements.utils.GuiDraw;
 import mchorse.mclib.utils.DummyEntity;
 import mchorse.mclib.utils.MathUtils;
 import mchorse.mclib.utils.MatrixUtils;
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
@@ -17,8 +17,8 @@ import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.init.Blocks;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.block.Blocks;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
@@ -43,8 +43,8 @@ public abstract class GuiModelRenderer extends GuiElement
     private static Matrix3d mat = new Matrix3d();
     protected Matrix4d cameraMatrix = new Matrix4d();
 
-    protected EntityLivingBase entity;
-    protected IBlockState block = Blocks.GRASS.getDefaultState();
+    protected LivingEntity entity;
+    protected BlockState block = Blocks.GRASS.getDefaultState();
 
     protected int timer;
     protected boolean dragging;
@@ -94,10 +94,10 @@ public abstract class GuiModelRenderer extends GuiElement
         super(mc);
 
         this.entity = new DummyEntity(mc.world);
-        this.entity.rotationYaw = this.entity.prevRotationYaw = 0.0F;
-        this.entity.rotationPitch = this.entity.prevRotationPitch = 0.0F;
-        this.entity.rotationYawHead = this.entity.prevRotationYawHead = 0.0F;
-        this.entity.renderYawOffset = this.entity.prevRenderYawOffset = 0.0F;
+        this.entity.yRot = this.entity.yRotO = 0.0F;
+        this.entity.xRot = this.entity.xRotO = 0.0F;
+        this.entity.yHeadRot = this.entity.yHeadRotO = 0.0F;
+        this.entity.yBodyRot = this.entity.yBodyRotO = 0.0F;
         this.entity.onGround = true;
         this.reset();
     }
@@ -130,7 +130,7 @@ public abstract class GuiModelRenderer extends GuiElement
         this.scale = scale;
     }
 
-    public EntityLivingBase getEntity()
+    public LivingEntity getEntity()
     {
         return this.entity;
     }
@@ -297,8 +297,8 @@ public abstract class GuiModelRenderer extends GuiElement
      */
     protected void update()
     {
-        this.timer = this.mc.player != null ? this.mc.player.ticksExisted : this.timer + 1;
-        this.entity.ticksExisted = this.timer;
+        this.timer = this.mc.player != null ? this.mc.player.tickCount : this.timer + 1;
+        this.entity.tickCount = this.timer;
     }
 
     /**
@@ -526,16 +526,16 @@ public abstract class GuiModelRenderer extends GuiElement
     {
         if (this.customEntity)
         {
-            this.entity.prevRotationPitch = this.entity.rotationPitch = this.entityPitch;
-            this.entity.prevRotationYawHead = this.entity.rotationYawHead = this.entityYawHead;
-            this.entity.prevRenderYawOffset = this.entity.renderYawOffset = this.entityYawBody;
-            this.entity.ticksExisted = this.entityTicksExisted;
+            this.entity.xRotO = this.entity.xRot = this.entityPitch;
+            this.entity.yHeadRotO = this.entity.yHeadRot = this.entityYawHead;
+            this.entity.yBodyRotO = this.entity.yBodyRot = this.entityYawBody;
+            this.entity.tickCount = this.entityTicksExisted;
         }
         else
         {
-            this.entity.prevRotationPitch = this.entity.rotationPitch = 0;
-            this.entity.prevRotationYawHead = this.entity.rotationYawHead = 0;
-            this.entity.prevRenderYawOffset = this.entity.renderYawOffset = 0;
+            this.entity.xRotO = this.entity.xRot = 0;
+            this.entity.yHeadRotO = this.entity.yHeadRot = 0;
+            this.entity.yBodyRotO = this.entity.yBodyRot = 0;
         }
     }
 

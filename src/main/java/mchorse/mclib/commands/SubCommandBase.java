@@ -7,8 +7,8 @@ import net.minecraft.command.WrongUsageException;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.util.text.TextFormatting;
 
 import java.util.ArrayList;
@@ -66,10 +66,10 @@ public abstract class SubCommandBase extends McCommandBase
     @Override
     public ITextComponent getUsageMessage(ICommandSender sender)
     {
-        ITextComponent message = new TextComponentTranslation(this.getUsage(sender));
+        ITextComponent message = new TranslationTextComponent(this.getUsage(sender));
 
         message.getStyle().setColor(TextFormatting.WHITE);
-        message.appendSibling(new TextComponentString("\n\n"));
+        message.appendSibling(new StringTextComponent("\n\n"));
 
         int i = 0;
         int c = this.subcommands.size();
@@ -78,7 +78,7 @@ public abstract class SubCommandBase extends McCommandBase
         {
             String extra = i == c - 1 ? "" : "\n";
 
-            message.appendSibling(new TextComponentString(command.getProcessedSyntax() + extra));
+            message.appendSibling(new StringTextComponent(command.getProcessedSyntax() + extra));
 
             i += 1;
         }

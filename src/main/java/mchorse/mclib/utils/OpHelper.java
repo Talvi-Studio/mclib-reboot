@@ -1,10 +1,8 @@
 package mchorse.mclib.utils;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.management.UserListOpsEntry;
+import net.minecraft.client.entity.player.ClientPlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -18,9 +16,17 @@ public class OpHelper
     @OnlyIn(Dist.CLIENT)
     public static int getPlayerOpLevel()
     {
-        EntityPlayerSP player = Minecraft.getMinecraft().player;
+        ClientPlayerEntity player = Minecraft.getInstance().player;
 
-        return player == null ? 0 : player.getPermissionLevel();
+        if (player != null)
+        {
+            for (int level = 4; level > 0; --level)
+            {
+                if (player.hasPermissions(level)) return level;
+            }
+        }
+
+        return 0;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -29,23 +35,9 @@ public class OpHelper
         return isOp(getPlayerOpLevel());
     }
 
-    public static boolean isPlayerOp(EntityPlayerMP player)
+    public static boolean isPlayerOp(ServerPlayerEntity player)
     {
-        if (player == null)
-        {
-            return false;
-        }
-
-        MinecraftServer server = player.mcServer;
-
-        if (server.getPlayerList().canSendCommands(player.getGameProfile()))
-        {
-            UserListOpsEntry userEntry = server.getPlayerList().getOppedPlayers().getEntry(player.getGameProfile());
-
-            return isOp(userEntry == null ? server.getOpPermissionLevel() : userEntry.getPermissionLevel());
-        }
-
-        return false;
+        return player != null && player.hasPermissions(VANILLA_OP_LEVEL);
     }
 
     public static boolean isOp(int opLevel)

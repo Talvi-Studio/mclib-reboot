@@ -1,6 +1,6 @@
 package mchorse.mclib.network;
 
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
@@ -29,7 +29,7 @@ public abstract class AbstractMessageHandler<T extends IMessage> implements IMes
      * @return a message to send back to the Client, or null if no reply is
      *         necessary
      */
-    public abstract IMessage handleServerMessage(final EntityPlayerMP player, final T message);
+    public abstract IMessage handleServerMessage(final ServerPlayerEntity player, final T message);
 
     @Override
     public IMessage onMessage(T message, MessageContext ctx)
