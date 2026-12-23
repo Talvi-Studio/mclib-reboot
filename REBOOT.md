@@ -300,3 +300,58 @@ must document:
 - Patch or commit reference.
 - Validation status.
 - Maintainer approval for removed functionality.
+
+## Bug Fixes
+
+### Legacy command value parsing defects
+
+**Discovered:** 23 December 2026
+
+**Stage:** 0008A - Command Architecture Audit
+
+**Origin:** Original McLib implementation for Minecraft 1.12.2.
+
+**Status:** Confirmed by source inspection; fixes pending.
+
+#### MC-001 - Invalid Boolean input silently accepted
+
+Affected component: ValueBoolean.parseFromCommand.
+
+Original behavior:
+
+- Unrecognized Boolean input is converted to false.
+- Invalid input is reported as successfully parsed.
+- An existing configuration value may be unintentionally overwritten.
+
+Required correction:
+
+- Accept only explicitly supported Boolean representations.
+- Preserve support for true, false, 1 and 0.
+- Reject unrecognized input without modifying the current value.
+- Return an accurate parsing result.
+- Provide an appropriate localized error message.
+
+#### MC-002 - Double parsing always reports failure
+
+Affected component: ValueDouble.parseFromCommand.
+
+Original behavior:
+
+- Valid numeric input may successfully modify the value.
+- The method always returns false, including after successful parsing.
+- The caller may report an error despite the value being changed.
+- Expected configuration synchronization may be skipped.
+
+Required correction:
+
+- Return success only after successful validation and application.
+- Reject malformed and non-finite numeric values.
+- Enforce applicable server-side numeric constraints.
+- Preserve the previous value when validation fails.
+- Integrate with the shared configuration update mechanism.
+
+Both defects originate in the legacy implementation and are
+independent of the Minecraft version migration.
+
+Regression tests are required before marking these issues as fixed.
+
