@@ -765,3 +765,7 @@ Command and network configuration updates now share transactional staging, valid
 
 Map-author compatibility is a strategic goal: preserve familiar workflows and script contracts where feasible, document Java API breaks, and pursue best-effort legacy project migration without promising automatic conversion. Original projects must not be modified by a future migration tool.
 
+
+## Network architecture reference (0007 / 0008)
+
+The detailed [network architecture](docs/architecture/network.md), [developer API](docs/api/network.md) and [security model](docs/security/network.md) document the transport redesign, typed codecs, session-bound callbacks, admission budgets and server-owned configuration updates. Runtime security and performance verification remain pending; MC-004 through MC-007 remain open.

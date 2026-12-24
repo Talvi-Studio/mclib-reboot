@@ -429,3 +429,7 @@ integration requirements and operational risks.
 
 Remaining gates: staged diff review and milestone commit; 38 configuration checks BLOCKED (zero executed); live Minecraft and dedicated server integration, reload and localization rendering pending. Full build is not successful. The milestone concerns command architecture, not release readiness.
 
+
+## Network documentation follow-up
+
+Added architecture, API and security guides for milestone 0007 and the configuration integration from 0008. References are based on the 0008E1 source audit and subsequent transaction patches. No Java changes; examples have not been independently compiled. Full network integration and load tests remain pending.
