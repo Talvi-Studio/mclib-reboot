@@ -355,3 +355,42 @@ independent of the Minecraft version migration.
 
 Regression tests are required before marking these issues as fixed.
 
+
+### MC-003 - ValueFloat reports failure after successful modification
+
+- **Discovered:** 2026-12-24
+- **Origin:** Legacy McLib
+- **Affected class:** `ValueFloat`
+- **Affected method:** `parseFromCommand(String)`
+- **Severity:** Medium
+- **Status:** Confirmed, fix pending
+- **Target patch:** 0008C3
+
+#### Description
+
+The method returns `false` even after successfully parsing
+and modifying a floating-point configuration value.
+
+This defect is analogous to MC-002 in `ValueDouble`.
+
+#### Potential impact
+
+- Incorrect command failure messages.
+- Configuration values modified despite reported failure.
+- Persistence and synchronization operations potentially skipped.
+- Inconsistent configuration state between memory, disk and clients.
+
+#### Planned resolution
+
+- Return an accurate operation result.
+- Reject invalid, non-finite and out-of-range values.
+- Validate input before modifying the active configuration.
+- Preserve the previous value when validation fails.
+- Integrate command-based updates with server-side configuration
+  validation, persistence and synchronization.
+
+#### Validation
+
+Confirmed through source code inspection.
+Runtime impact and regression tests remain pending.
+
