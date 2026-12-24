@@ -394,3 +394,362 @@ This defect is analogous to MC-002 in `ValueDouble`.
 Confirmed through source code inspection.
 Runtime impact and regression tests remain pending.
 
+
+
+---
+
+## MC-004 - Configuration God Object and Client/Common Coupling
+
+- Priority: P1
+- Classification: Architectural defect
+- Status: Confirmed, unresolved
+- Target milestone: 0009 - Configuration Architecture Reboot
+- Discovered during: 0008E3B - Configuration regression testing
+
+### Description
+
+The legacy configuration subsystem violates separation of
+concerns and the Single Responsibility Principle.
+
+Configuration value classes combine responsibilities belonging
+to multiple independent architectural layers:
+
+- Configuration data storage and mutation.
+- Default values and reset behavior.
+- Value validation and numeric constraints.
+- Command argument parsing.
+- JSON and NBT serialization.
+- Network serialization and synchronization.
+- Interpolation.
+- Configuration hierarchy management.
+- Localization metadata.
+- Client-side GUI construction.
+
+Classes such as ValueBoolean, ValueFloat, ValueDouble,
+ValueInt, ValueLong, ValueString and ValueRL directly
+reference client-side GUI components.
+
+The IConfigGuiProvider interface exposes Minecraft client
+objects and GUI types directly through its public contract.
+
+Consequently, configuration values are not independent
+domain objects. They are coupled to the presentation layer
+and participate in unrelated application responsibilities.
+
+This represents a distributed God Object anti-pattern
+across the configuration subsystem rather than a single
+oversized class.
+
+### Confirmed evidence
+
+ValueBoolean directly constructs GuiToggleElement.
+
+ValueFloat and ValueDouble directly construct GuiElement,
+GuiLabel and GuiTrackpadElement instances.
+
+Other configuration value types reference text editors,
+texture pickers, keybind editors and color editors.
+
+Config and ConfigManager also reference classes located
+inside client-side GUI packages.
+
+Client-only GUI methods are annotated with
+@OnlyIn(Dist.CLIENT). These annotations mitigate certain
+physical-side loading risks but do not eliminate source-level
+coupling or compilation dependencies.
+
+The current evidence does not establish a dedicated server
+startup failure. Dedicated server compatibility must be
+verified independently.
+
+### Observed impact
+
+The configuration regression suite cannot currently execute
+independently of the unfinished client GUI migration.
+
+The configRegression Gradle task depends on the main classes
+task, which triggers compilation of legacy GUI code.
+
+The compilation fails before configuration tests execute.
+
+Removing this Gradle dependency alone is insufficient because
+the configuration classes directly reference GUI types.
+
+At discovery:
+
+- Command regression suite: 22 passed, 0 failed.
+- Configuration regression suite: 38 planned checks.
+- Configuration checks executed: 0.
+- Configuration regression status: BLOCKED.
+
+### Architectural consequences
+
+- Unnecessary coupling between common configuration logic
+  and client-side presentation.
+- Reduced testability of configuration behavior.
+- Increased complexity of Minecraft version migrations.
+- Increased risk of physical-side compatibility defects.
+- Reduced ability to evolve configuration and GUI APIs
+  independently.
+- Increased maintenance costs for downstream mods.
+- Limited flexibility for alternative configuration editors.
+- Larger dependency surface for otherwise simple operations.
+- Increased risk of regressions when modifying unrelated
+  responsibilities.
+
+This is classified as P1 because the configuration subsystem
+is foundational infrastructure shared by McLib and downstream
+mods, and the defect obstructs independent verification of
+configuration behavior.
+
+### Required architectural resolution
+
+Introduce a clear boundary between common configuration
+logic and client-side presentation.
+
+The common configuration layer must own:
+
+- Configuration values and hierarchy.
+- Validation and constraints.
+- Defaults and reset behavior.
+- Serialization contracts.
+- Transactional mutation.
+- Configuration metadata.
+- Persistence and synchronization contracts.
+
+Client-side presentation must be implemented separately
+through a client-only editor registry or equivalent
+extension mechanism.
+
+Configuration editor factories must consume configuration
+values without requiring those values to construct GUI
+elements themselves.
+
+Downstream mods must be able to register custom editors
+through a documented extension API.
+
+Common configuration classes must not directly depend on
+Minecraft client classes, GUI widgets or LWJGL input APIs.
+
+Preserve useful declarative configuration APIs wherever
+practical. Any incompatible API changes must be documented.
+
+The exact implementation design will be established during
+milestone 0009 following a complete dependency and API audit.
+
+### Acceptance criteria
+
+- Common configuration logic compiles independently of
+  the client GUI implementation.
+- Configuration regression tests execute against actual
+  production configuration classes.
+- No replacement of tested production logic with test stubs.
+- Client editor creation is separated from configuration
+  value classes.
+- Custom configuration editors can be registered through
+  a documented client-side extension mechanism.
+- Configuration serialization and validation remain correct.
+- Existing command regression tests continue to pass.
+- Dedicated server compatibility is verified when a runnable
+  server build becomes available.
+- Public API changes and migration requirements are documented.
+
+### Resolution policy
+
+MC-004 must not be resolved through annotation changes,
+package renaming or cosmetic extraction alone.
+
+The underlying dependency direction and separation of
+responsibilities must be corrected.
+
+MC-004 is a mandatory architectural objective of milestone
+0009 and must not be silently downgraded to optional
+technical debt.
+
+---
+
+## MC-005 - Configuration Hierarchy Corruption During Filtering
+
+- Priority: P1
+- Classification: Functional defect
+- Status: Confirmed, unresolved
+- Target milestone: 0009
+
+### Description
+
+Config.filter() constructs a new configuration hierarchy
+but inserts existing Value instances into new categories.
+
+Value.addSubValue() assigns the receiving category as the
+parent of the inserted value.
+
+As a result, filtering modifies parent references belonging
+to the original configuration hierarchy.
+
+The original hierarchy retains references to values whose
+parent references now point to a different hierarchy.
+
+### Impact
+
+- Configuration ownership and hierarchy invariants are broken.
+- Inherited visibility and client-side restrictions may change.
+- Root and path resolution may become inconsistent.
+- Synchronization can mutate the source configuration tree.
+- Filtered and original configurations share mutable objects.
+
+The defect is particularly relevant to filterSyncable()
+and filterServerSide().
+
+### Required resolution
+
+Filtering must not mutate the source configuration hierarchy.
+
+Filtered results must use independently owned values or
+an explicitly immutable projection with equivalent isolation.
+
+### Acceptance criteria
+
+- Source parent references remain unchanged after filtering.
+- Source metadata and effective restrictions remain unchanged.
+- Filtered hierarchy ownership is internally consistent.
+- Repeated filtering does not corrupt the original tree.
+- Mutating a filtered snapshot cannot mutate its source.
+
+---
+
+## MC-006 - Incomplete Configuration Tree Copying
+
+- Priority: P1
+- Classification: Functional defect
+- Status: Confirmed, unresolved
+- Target milestone: 0009
+
+### Description
+
+Value.copy() creates a new Value instance and recursively
+copies child values directly into the destination child map.
+
+The implementation does not preserve base metadata such as
+visible, clientSide and syncable.
+
+It also does not explicitly establish parent references
+for the copied children.
+
+Individual value subclasses implement their own copy()
+methods, requiring a separate audit of their copy contracts.
+
+### Impact
+
+- Copied values may lose configuration metadata.
+- Copied hierarchies may contain invalid parent references.
+- Inherited restrictions may differ from the source tree.
+- Configuration snapshots may not accurately represent
+  the original configuration.
+- Transactional staging and rollback require verification
+  against the actual copy contracts.
+
+### Required resolution
+
+Define explicit copy semantics for configuration values,
+hierarchies and detached transactional candidates.
+
+Hierarchy copies must preserve relevant metadata and
+establish correct ownership without sharing mutable state.
+
+Detached transaction candidates must remain isolated from
+the live configuration.
+
+### Acceptance criteria
+
+- Hierarchy copies preserve required metadata.
+- Copied children have correct parent references.
+- Copies do not mutate or alias the original hierarchy.
+- Effective client-side and visibility restrictions are
+  preserved where required by the copy contract.
+- Transaction staging and rollback are regression-tested.
+- Custom value implementations have a documented copy contract.
+
+---
+
+## MC-007 - Incomplete Nested Configuration Processing
+
+- Priority: P1
+- Classification: Functional defect
+- Status: Confirmed implementation limitation;
+  full runtime impact pending verification
+- Target milestone: 0009
+
+### Description
+
+Several configuration operations assume a shallow hierarchy.
+
+Config.filter() filters immediate category children without
+performing recursive filtering of nested values.
+
+Value.copyServer() processes immediate children matching
+its synchronization conditions but does not explicitly
+traverse ordinary nested categories.
+
+Value.resetServerValues() resets immediate children
+implementing IServerValue without explicitly traversing
+ordinary nested categories.
+
+These implementations require revision because the Reboot
+command API supports nested configuration paths.
+
+### Potential impact
+
+- Nested syncable values may not be synchronized correctly.
+- Nested client-only values may not be excluded correctly.
+- Nested server overrides may survive a reset.
+- Configuration operations may behave inconsistently
+  depending on hierarchy depth.
+
+The complete runtime impact remains subject to regression
+testing, including interactions with custom value types.
+
+### Required resolution
+
+Define consistent recursive hierarchy traversal semantics
+for filtering, synchronization and server-value reset.
+
+Preserve inherited restrictions and apply bounded traversal
+where required.
+
+### Acceptance criteria
+
+- Nested syncable values are processed correctly.
+- Nested client-only values are excluded where required.
+- Nested server overrides are reset correctly.
+- Source hierarchy integrity is preserved.
+- Flat configuration behavior remains compatible.
+- Regression tests cover multiple hierarchy depths.
+
+---
+
+## Milestone 0009 - Configuration Architecture Reboot
+
+Milestone 0009 is established to resolve MC-004 through
+MC-007 as a coordinated architectural and functional effort.
+
+All four defects retain P1 priority.
+
+Planned work:
+
+- 0009A: Configuration dependency and public API audit.
+- 0009B: Common configuration and client GUI separation.
+- 0009C: Hierarchy ownership and copy semantics.
+- 0009D: Recursive filtering, synchronization and reset.
+- 0009E: Configuration and transaction regression testing.
+- 0009F: Public API documentation and migration guidance.
+
+The configuration regression suite remains BLOCKED until
+its production dependencies can be compiled independently
+or the required client migration is completed.
+
+Deferral to milestone 0009 does not constitute defect
+resolution or successful regression verification.
+
+Milestone 0008 may be closed at the command architecture
+level with these limitations explicitly documented.
+
