@@ -753,3 +753,15 @@ resolution or successful regression verification.
 Milestone 0008 may be closed at the command architecture
 level with these limitations explicitly documented.
 
+
+
+## Milestone 0008 - Command Architecture Reboot: design record
+
+The legacy CommandBase inheritance and manual subcommand routing were replaced by immutable declarations compiled into native Brigadier trees. The original goal of concise, reusable command definitions is retained; the Java API is deliberately source-incompatible. See [Command API](docs/api/commands.md) for the complete developer-facing contract and migration examples.
+
+Decisions: server-authoritative permission predicates (AND across ancestors), typed positional arguments and native resolvers, generated permission-filtered help with independent canonical help tree, bounded registration and configuration suggestions, native exception preservation and sanitized unexpected execution errors. Register per dispatcher through RegisterCommandsEvent; no mixin, ASM or global registration flag is required. Remove /cheats without replacement. JSON localization replaces legacy command localization at runtime.
+
+Command and network configuration updates now share transactional staging, validation, persistence and rollback logic. MC-001–003 have source fixes; their regression verification is blocked. MC-004–007 remain P1 in 0009. No claim of complete transaction safety or dedicated-server compatibility is made. Configuration API redesign is explicitly outside the command milestone.
+
+Map-author compatibility is a strategic goal: preserve familiar workflows and script contracts where feasible, document Java API breaks, and pursue best-effort legacy project migration without promising automatic conversion. Original projects must not be modified by a future migration tool.
+

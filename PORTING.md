@@ -410,3 +410,22 @@ integration requirements and operational risks.
 
 0008 - Brigadier Command Architecture Migration.
 
+
+
+## 0008 - Command Architecture Reboot (final audit, 2026-12-24)
+
+- 0008A: audited legacy command classes, permissions, parsing and help; recorded MC-001–002.
+- 0008B1–B5D: introduced CommandSpec, ArgumentSpec, Arguments, CommandContext, CommandExecutor, ArgumentResolver, BrigadierBridge, CommandHelp and HelpMode; added native resolvers, validation, help modes, aliases, serializer checks and safe exception handling.
+- 0008B6: isolated command regression harness; 17 checks passed after CommandSource fixture correction.
+- 0008C1: migrated L10n to native text components and eight JSON locales.
+- 0008C2: migrated command bases and configuration commands; removed /cheats; added bounded numeric parsing.
+- 0008C3: corrected boolean, float and double parsing (MC-001–003); prepared 38 configuration checks.
+- 0008C4: shared command/network configuration transaction service.
+- 0008D: Forge RegisterCommandsEvent registration for each dispatcher.
+- 0008E1–E2: audit and hardening: one-shot transactions, rollback quarantine, post-persistence synchronization handling, nested configuration paths, bounded suggestions, complete registration budget and localized persistence errors.
+- 0008E3: five additional command budget tests; configuration tests blocked by main compilation and GUI coupling. MC-004–007 documented in commit 7f8fe90 and deferred to 0009.
+- 0008E4B: final audit: no searched legacy command symbols in command package; registration inspected; eight JSON locales parsed; /cheats source and localization keys absent; tracked diff check clean apart from line-ending warnings. Forced command regression rebuild: 22 passed, 0 failed, exit 0, 14 seconds. Full compileJava: 1350 errors, exit 1, 13 seconds; zero matching diagnostics in commands, McLib.java and ConfigUpdateService.java. Baseline 1434, reduction 84. Overall baseline 2493, reduction 1143 (45.85%).
+- 0008E4C: developer API reference and architectural design record. See docs/api/commands.md.
+
+Remaining gates: staged diff review and milestone commit; 38 configuration checks BLOCKED (zero executed); live Minecraft and dedicated server integration, reload and localization rendering pending. Full build is not successful. The milestone concerns command architecture, not release readiness.
+
