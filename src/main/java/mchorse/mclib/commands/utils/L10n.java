@@ -1,7 +1,8 @@
 package mchorse.mclib.commands.utils;
 
-import net.minecraft.command.ICommandSender;
+import net.minecraft.command.CommandSource;
 import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.IFormattableTextComponent;
 import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.util.text.TextFormatting;
@@ -30,28 +31,28 @@ public class L10n
     /**
      * Send a translated message to player
      */
-    public void send(ICommandSender sender, String key, Object... objects)
+    public void send(CommandSource sender, String key, Object... objects)
     {
-        sender.sendMessage(new TranslationTextComponent(key, objects));
+        sender.sendSuccess(new TranslationTextComponent(key, objects), false);
     }
 
     /**
      * Send a translated message to player
      */
-    public void sendColored(ICommandSender sender, TextFormatting color, String key, Object... objects)
+    public void sendColored(CommandSource sender, TextFormatting color, String key, Object... objects)
     {
         ITextComponent text = new TranslationTextComponent(key, objects);
-        text.getStyle().setColor(color);
+        text = text.copy().withStyle(color);
 
-        sender.sendMessage(text);
+        sender.sendSuccess(text, false);
     }
 
     /**
      * Send error message to the sender
      */
-    public void error(ICommandSender sender, String key, Object... objects)
+    public void error(CommandSource sender, String key, Object... objects)
     {
-        this.sendWithMarker(sender, ERROR_MARKER, this.id + ".error." + key, objects);
+        sender.sendFailure(this.error(key, objects));
     }
 
     /**
@@ -65,7 +66,7 @@ public class L10n
     /**
      * Send success message to the sender
      */
-    public void success(ICommandSender sender, String key, Object... objects)
+    public void success(CommandSource sender, String key, Object... objects)
     {
         this.sendWithMarker(sender, SUCCESS_MARKER, this.id + ".success." + key, objects);
     }
@@ -81,7 +82,7 @@ public class L10n
     /**
      * Send informing message to the sender
      */
-    public void info(ICommandSender sender, String key, Object... objects)
+    public void info(CommandSource sender, String key, Object... objects)
     {
         this.sendWithMarker(sender, INFO_MARKER, this.id + ".info." + key, objects);
     }
@@ -97,19 +98,19 @@ public class L10n
     /**
      * Send a message with given marker
      */
-    public void sendWithMarker(ICommandSender sender, String marker, String key, Object... objects)
+    public void sendWithMarker(CommandSource sender, String marker, String key, Object... objects)
     {
-        sender.sendMessage(this.messageWithMarker(marker, key, objects));
+        sender.sendSuccess(this.messageWithMarker(marker, key, objects), false);
     }
 
     public ITextComponent messageWithMarker(String marker, String key, Object... objects)
     {
-        ITextComponent message = new StringTextComponent(marker);
-        ITextComponent string = new TranslationTextComponent(key, objects);
+        IFormattableTextComponent message = new StringTextComponent(marker);
+        IFormattableTextComponent string = new TranslationTextComponent(key, objects);
 
-        string.getStyle().setColor(TextFormatting.GRAY);
+        string.withStyle(TextFormatting.GRAY);
 
-        message.appendSibling(string);
+        message.append(string);
 
         return message;
     }

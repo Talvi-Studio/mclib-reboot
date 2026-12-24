@@ -33,6 +33,11 @@ public class Config implements IByteBufSerializable
 
     private boolean serverSide;
     private boolean networkTransaction;
+    private boolean transactionQuarantined;
+
+    public synchronized boolean isTransactionQuarantined() { return transactionQuarantined; }
+
+    synchronized void quarantineTransaction() { transactionQuarantined = true; }
 
     public Config(String id, File file)
     {
@@ -123,7 +128,7 @@ public class Config implements IByteBufSerializable
      */
     public synchronized void saveLater()
     {
-        if (!this.networkTransaction) ConfigThread.add(this);
+        if (!this.networkTransaction && !this.transactionQuarantined) ConfigThread.add(this);
     }
 
     /**
@@ -139,6 +144,7 @@ public class Config implements IByteBufSerializable
      */
     public synchronized boolean save(File file)
     {
+        if (this.transactionQuarantined) return false;
         try
         {
             if (file != null)

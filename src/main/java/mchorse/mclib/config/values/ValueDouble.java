@@ -83,14 +83,25 @@ public class ValueDouble extends GenericNumberValue<Double> implements IServerVa
     @Override
     public boolean parseFromCommand(String value)
     {
+        if (value == null) return false;
+
+        final double parsed;
         try
         {
-            this.set(Double.parseDouble(value));
+            parsed = Double.parseDouble(value);
         }
-        catch (Exception e)
-        {}
+        catch (NumberFormatException e)
+        {
+            return false;
+        }
 
-        return false;
+        if (!Double.isFinite(parsed) || parsed < this.min || parsed > this.max)
+        {
+            return false;
+        }
+
+        this.set(parsed);
+        return true;
     }
 
     @Override

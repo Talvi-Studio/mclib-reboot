@@ -1,0 +1,41 @@
+allprojects { p ->
+    p.plugins.withId('java') {
+        p.tasks.register('compileConfigRegression', JavaCompile) {
+            dependsOn p.tasks.named('classes')
+
+            source p.fileTree('tests/config') {
+                include '**/*.java'
+            }
+
+            classpath = p.sourceSets.main.runtimeClasspath
+
+            destinationDirectory.set(
+                p.layout.buildDirectory.dir('config-regression/classes')
+            )
+
+            javaCompiler.set(p.javaToolchains.compilerFor {
+                languageVersion = JavaLanguageVersion.of(8)
+            })
+
+            options.encoding = 'UTF-8'
+        }
+
+        p.tasks.register('configRegression', JavaExec) {
+            dependsOn p.tasks.named('compileConfigRegression')
+
+            classpath = p.files(
+                p.layout.buildDirectory.dir('config-regression/classes')
+            ) + p.sourceSets.main.runtimeClasspath
+
+            mainClass.set(
+                'mchorse.mclib.config.values.ConfigRegression'
+            )
+
+            javaLauncher.set(p.javaToolchains.launcherFor {
+                languageVersion = JavaLanguageVersion.of(8)
+            })
+
+            workingDir p.projectDir
+        }
+    }
+}

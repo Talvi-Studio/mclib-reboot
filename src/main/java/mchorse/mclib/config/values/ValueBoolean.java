@@ -90,20 +90,17 @@ public class ValueBoolean extends GenericValue<Boolean> implements IServerValue,
     @Override
     public boolean parseFromCommand(String value)
     {
-        if (value.equals("1"))
+        if ("1".equals(value) || "true".equalsIgnoreCase(value))
         {
             this.set(true);
+            return true;
         }
-        else if (value.equals("0"))
+        if ("0".equals(value) || "false".equalsIgnoreCase(value))
         {
             this.set(false);
+            return true;
         }
-        else
-        {
-            this.set(Boolean.parseBoolean(value));
-        }
-
-        return true;
+        return false;
     }
 
     @Override

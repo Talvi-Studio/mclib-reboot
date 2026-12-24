@@ -1,68 +1,55 @@
 package mchorse.mclib.commands.config;
 
 import mchorse.mclib.McLib;
-import mchorse.mclib.commands.SubCommandBase;
-import mchorse.mclib.config.ConfigManager;
-import mchorse.mclib.config.values.IServerValue;
-import mchorse.mclib.config.values.Value;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.server.MinecraftServer;
+import mchorse.mclib.commands.model.Arguments;
+import mchorse.mclib.commands.model.CommandSpec;
+import mchorse.mclib.config.Config;
+import mchorse.mclib.config.ConfigUpdateService;
+import mchorse.mclib.config.values.*;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
 public class SubCommandConfigSet extends SubCommandConfigBase
 {
-    @Override
-    public String getName()
+    @Override public String getName() { return "set"; }
+    @Override public String getDescriptionKey() { return "mclib.commands.mclib.config.set"; }
+
+    @Override protected void configure(CommandSpec.Builder builder)
     {
-        return "set";
-    }
-
-    @Override
-    public String getUsage(ICommandSender sender)
-    {
-        return "mclib.commands.mclib.config.set";
-    }
-
-    @Override
-    public String getSyntax()
-    {
-        return "{l}{6}/{r}mclib {8}config set{r} {7}<mod.category.option> <value...>{r}";
-    }
-
-    @Override
-    public int getRequiredArgs()
-    {
-        return 2;
-    }
-
-    @Override
-    public void executeCommand(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException
-    {
-        Value value = SubCommandConfig.get(args[0]);
-
-        if (!value.isClientSide() && value instanceof IServerValue)
-        {
-            String command = String.join(" ", SubCommandBase.dropFirstArguments(args, 1));
-
-            if (((IServerValue) value).parseFromCommand(command))
+        builder.argument(configId(true)).argument(Arguments.greedyString("value")).executes(context -> {
+            String id = context.getString("id");
+            String input = context.getString("value");
+            Value value = SubCommandConfig.get(id);
+            Config config = McLib.proxy.configs.modules.get(id.substring(0, id.indexOf('.')));
+            if (!(value instanceof GenericBaseValue) || !(value instanceof IServerValue) || config.file == null)
+                throw new SimpleCommandExceptionType(getL10n().error("config.invalid_id", id)).create();
+            GenericBaseValue<?> live = (GenericBaseValue<?>) value;
+            synchronized (config)
             {
-                if (value.isSyncable())
+                try (ConfigUpdateService.Transaction transaction = ConfigUpdateService.begin(config))
                 {
-                    String mod = args[0].substring(0, args[0].indexOf("."));
-
-                    ConfigManager.synchronizeConfig(McLib.proxy.configs.modules.get(mod).filterSyncable(), server);
+                ConfigUpdateService.Change change = transaction.stage(live);
+                GenericBaseValue<?> candidate = change.candidate();
+                try
+                {
+                    if (!((IServerValue) candidate).parseFromCommand(input)) throw new IllegalArgumentException("Invalid value");
+                    live.validateNetworkValue(candidate);
                 }
-
-                this.getL10n().info(sender, "config.set", args[0], value.toString());
+                catch (IllegalArgumentException e)
+                {
+                    throw new SimpleCommandExceptionType(getL10n().error("config.invalid_format", input, id)).create();
+                }
+                try {
+                    transaction.commit();
+                } catch (ConfigUpdateService.PersistenceException failure) {
+                    McLib.LOGGER.error("Config persistence failed: " + config.id, failure);
+                    String key = config.isTransactionQuarantined() ? "config.recovery_required" : "config.save_failed";
+                    throw new SimpleCommandExceptionType(getL10n().error(key, id)).create();
+                }
+                }
             }
-            else
-            {
-                throw new CommandException("config.invalid_format", args[0], args[1]);
-            }
-        }
-        else
-        {
-            this.getL10n().info(sender, "config.client_side", args[0]);
-        }
+            ConfigUpdateService.synchronize(config, context.getServer());
+            getL10n().info(context.getSource(), "config.set", id, live.toString());
+            return 1;
+        });
     }
 }

@@ -222,7 +222,6 @@ mclib.commands.mclib.help=Comando de McLib que presenta capacidades de edición 
 mclib.commands.mclib.config.help=El subcomando McLib config permite administrar las opciones de modificación de las modificaciones de McHorse.
 mclib.commands.mclib.config.print=§fEste comando imprime el valor actual de la opción del mod dada por §7<mod.category.option>§f ID.
 mclib.commands.mclib.config.set=§fEste comando estabelece el valor actual del mod dado por §7<mod.category.option>§f ID to §7<value...>§f.
-mclib.commands.cheats=El comando de trucos permite alternar los comandos de trucos en un mundo de un solo jugador.\n\nSe puede usar para deshabilitar trucos en un mundo creativo con comandos habilitados, digamos que está publicando un mapa de aventuras, o para habilitar comandos en un mundo descargado en el que los comandos de trucos están deshabilitados, porque necesita usar comandos para un video.
 
 mclib.error.config.invalid_id=§fIdentificador de opción de mod dado %s§f es inválido!
 mclib.error.config.invalid_format=§fValor dado %s§f para el identificador del mod %s§f no puede ser analizado!

@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import mchorse.mclib.config.Config;
+import mchorse.mclib.config.ConfigUpdateService;
 import mchorse.mclib.config.values.*;
 import mchorse.mclib.network.*;
 import net.minecraft.network.PacketBuffer;
@@ -58,14 +59,11 @@ public final class PacketConfigUpdate extends DeferredMessage {
             PacketBuffer p=new PacketBuffer(body); Config target=modules.get(p.readUtf(256));
             if(target==null) throw new DecoderException("Unknown config");
             synchronized (target) {
-            target.beginNetworkTransaction();
-            try {
             DecodeLimits.begin();
-            try {
+            try (ConfigUpdateService.Transaction transaction = ConfigUpdateService.begin(target)) {
             int count=p.readVarInt();
             if(count<0 || count>NetworkConfig.TREE_NODES.get()) throw new DecoderException("Invalid update count");
             Set<List<String>> seen=new HashSet<>();
-            List<GenericBaseValue<?>> live=new ArrayList<>(), staged=new ArrayList<>(), originals=new ArrayList<>();
             for(int i=0;i<count;i++) {
                 int depth=p.readVarInt();
                 if(depth<1 || depth>NetworkConfig.TREE_DEPTH.get()) throw new DecoderException("Invalid path depth");
@@ -76,10 +74,8 @@ public final class PacketConfigUpdate extends DeferredMessage {
                 for(int j=1;j<depth && v!=null;j++) v=v.getSubValue(path.get(j));
                 if(!(v instanceof GenericBaseValue) || v.isClientSide()) throw new DecoderException("Invalid config path");
                 GenericBaseValue<?> original=(GenericBaseValue<?>)v;
-                GenericBaseValue<?> copy=original.copy();
-                GenericBaseValue<?> backup=original.copy();
-                if(copy==original || backup==original || copy==backup || copy.getClass()!=original.getClass() || backup.getClass()!=original.getClass()) throw new DecoderException("Invalid config copy contract");
-                copy.setConfig(null); backup.setConfig(null); copy.removeAllSubValues(); backup.removeAllSubValues();
+                ConfigUpdateService.Change change=transaction.stage(original);
+                GenericBaseValue<?> copy=change.candidate();
                 int len=p.readVarInt(); if(len<0 || len>body.readableBytes()) throw new DecoderException("Invalid value length");
                 byte[] bytes=new byte[len]; body.readBytes(bytes);
                 ByteBuf input=Unpooled.wrappedBuffer(bytes), canonical=Unpooled.buffer(64,NetworkConfig.CONFIG_BYTES.get());
@@ -94,21 +90,11 @@ public final class PacketConfigUpdate extends DeferredMessage {
                     if(canonical.readableBytes()!=len) throw new DecoderException("Noncanonical value");
                     for(int j=0;j<len;j++) if(canonical.readByte()!=bytes[j]) throw new DecoderException("Value outside server schema or noncanonical");
                 } finally { input.release(); canonical.release(); }
-                live.add(original); staged.add(copy); originals.add(backup);
             }
             if(body.isReadable()) throw new DecoderException("Trailing config update bytes");
-            int applied=0;
-            try {
-                for(;applied<live.size();applied++) live.get(applied).copy(staged.get(applied));
-                if (!target.save(target.file)) throw new IllegalStateException("Config persistence failed");
-            }
-            catch(RuntimeException failure) {
-                for(int j=Math.min(applied,live.size()-1);j>=0;j--) try { live.get(j).copy(originals.get(j)); } catch(RuntimeException rollback) { failure.addSuppressed(rollback); }
-                throw failure;
-            }
+            transaction.commit();
             return target;
             } finally { DecodeLimits.end(); }
-            } finally { target.endNetworkTransaction(); }
             }
         } finally { body.release(); }
     }

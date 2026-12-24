@@ -106,7 +106,9 @@ public class ValueLong extends GenericNumberValue<Long> implements IServerValue,
     {
         try
         {
-            this.set(Long.parseLong(value));
+            long parsed = Long.parseLong(value);
+            if (parsed < this.min || parsed > this.max) return false;
+            this.set(parsed);
 
             return true;
         }

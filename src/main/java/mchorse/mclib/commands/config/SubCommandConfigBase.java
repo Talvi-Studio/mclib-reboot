@@ -2,57 +2,68 @@ package mchorse.mclib.commands.config;
 
 import mchorse.mclib.McLib;
 import mchorse.mclib.commands.McCommandBase;
+import mchorse.mclib.commands.model.ArgumentSpec;
+import mchorse.mclib.commands.model.Arguments;
 import mchorse.mclib.commands.utils.L10n;
 import mchorse.mclib.config.Config;
 import mchorse.mclib.config.values.Value;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.math.BlockPos;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
+import mchorse.mclib.config.values.GenericBaseValue;
+import mchorse.mclib.config.values.IServerValue;
+import java.util.Locale;
 
 public abstract class SubCommandConfigBase extends McCommandBase
 {
-    @Override
-    public int getRequiredArgs()
-    {
-        return 1;
-    }
+    @Override public L10n getL10n() { return McLib.l10n; }
 
-    @Override
-    public L10n getL10n()
-    {
-        return McLib.l10n;
-    }
+    private static final int MAX_SUGGESTIONS = 100;
+    private static final int MAX_VISITS = 4096;
 
-    @Override
-    public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, @Nullable BlockPos targetPos)
+    protected ArgumentSpec<String> configId(boolean writable)
     {
-        if (args.length == 1)
-        {
-            List<String> ids = new ArrayList<>();
-
+        return Arguments.word("id").suggests((context, builder) -> {
+            if (!context.getSource().hasPermission(4)) return builder.buildFuture();
+            String prefix = builder.getRemaining().toLowerCase(Locale.ROOT);
+            int[] budget = {MAX_VISITS, MAX_SUGGESTIONS};
+            int depth = mchorse.mclib.network.NetworkConfig.TREE_DEPTH.get();
             for (Config config : McLib.proxy.configs.modules.values())
             {
+                if (budget[0]-- <= 0 || budget[1] <= 0) break;
+                if (!SubCommandConfig.validSegment(config.id) || writable && config.file == null) continue;
+                if (!matchesBranch(config.id, prefix)) continue;
                 for (Value category : config.values.values())
                 {
-                    for (Value value : category.getSubValues())
-                    {
-                        if (value.isClientSide())
-                        {
-                            continue;
-                        }
-
-                        ids.add(config.id + "." + category.id + "." + value.id);
-                    }
+                    if (budget[0] <= 0 || budget[1] <= 0) break;
+                    suggest(category, config.id, prefix, writable, 1, depth, budget, builder);
                 }
             }
+            return builder.buildFuture();
+        });
+    }
 
-            return getListOfStringsMatchingLastWord(args, ids);
+    private static boolean matchesBranch(String path, String prefix)
+    {
+        String lower = path.toLowerCase(Locale.ROOT);
+        return lower.startsWith(prefix) || prefix.startsWith(lower + ".");
+    }
+
+    private static void suggest(Value value, String parent, String prefix, boolean writable,
+        int depth, int maxDepth, int[] budget, com.mojang.brigadier.suggestion.SuggestionsBuilder builder)
+    {
+        if (budget[0]-- <= 0 || budget[1] <= 0 || depth > maxDepth) return;
+        if (!SubCommandConfig.validSegment(value.id) || value.isClientSide()) return;
+        String path = parent + "." + value.id;
+        if (!matchesBranch(path, prefix)) return;
+        if (depth >= 2 && path.toLowerCase(Locale.ROOT).startsWith(prefix)
+            && (!writable || value instanceof IServerValue && value instanceof GenericBaseValue))
+        {
+            builder.suggest(path);
+            budget[1]--;
         }
-
-        return super.getTabCompletions(server, sender, args, targetPos);
+        if (depth >= maxDepth) return;
+        for (Value child : value.getSubValues())
+        {
+            if (budget[0] <= 0 || budget[1] <= 0) break;
+            suggest(child, path, prefix, writable, depth + 1, maxDepth, budget, builder);
+        }
     }
 }

@@ -1,42 +1,20 @@
 package mchorse.mclib.commands.config;
 
+import mchorse.mclib.commands.model.CommandSpec;
 import mchorse.mclib.config.values.Value;
-import net.minecraft.command.CommandException;
-import net.minecraft.command.ICommandSender;
-import net.minecraft.server.MinecraftServer;
 
 public class SubCommandConfigPrint extends SubCommandConfigBase
 {
-    @Override
-    public String getName()
-    {
-        return "print";
-    }
+    @Override public String getName() { return "print"; }
+    @Override public String getDescriptionKey() { return "mclib.commands.mclib.config.print"; }
 
-    @Override
-    public String getUsage(ICommandSender sender)
+    @Override protected void configure(CommandSpec.Builder builder)
     {
-        return "mclib.commands.mclib.config.print";
-    }
-
-    @Override
-    public String getSyntax()
-    {
-        return "{l}{6}/{r}mclib {8}config print{r} {7}<mod.category.option>{r}";
-    }
-
-    @Override
-    public void executeCommand(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException
-    {
-        Value value = SubCommandConfig.get(args[0]);
-
-        if (!value.isClientSide())
-        {
-            this.getL10n().info(sender, "config.print", args[0], value.toString());
-        }
-        else
-        {
-            this.getL10n().info(sender, "config.client_side", args[0]);
-        }
+        builder.argument(configId(false)).executes(context -> {
+            String id = context.getString("id");
+            Value value = SubCommandConfig.get(id);
+            getL10n().info(context.getSource(), "config.print", id, value.toString());
+            return 1;
+        });
     }
 }

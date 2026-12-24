@@ -266,7 +266,6 @@ mclib.commands.mclib.help=McLib 命令，提供了在服務器端編輯配置的
 mclib.commands.mclib.config.help=McLib 子命令，用於管理 McHorse 系列模組的選項。
 mclib.commands.mclib.config.print=§f該命令會輸出當前給定模組選項（選項 ID 為 §7<mod.category.option>§f）的值。
 mclib.commands.mclib.config.set=§f該命令用於將模組選項 ID 為 §7<mod.category.option>§f 的值設置為 §7<值...>§f。
-mclib.commands.cheats=作弊命令可以在單人遊戲世界中開關作弊命令。\n\n該命令既可用於在一個開啟了命令的創造模式存檔中禁用作弊，例如你打算髮布一張冒險地圖；也可用於在一個禁用了作弊命令的存檔中啟用命令，因為你需要在製作視頻時使用命令。
 
 mclib.error.config.invalid_id=§f給定的模組選項標識符 %s§f 不存在！
 mclib.error.config.invalid_format=§f給定的值 %s§f 對於模組選項標識符 %s§f 而言，無法進行解析！

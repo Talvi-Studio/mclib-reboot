@@ -1,0 +1,20 @@
+// Isolated command model regression suite; no dependency on main classes.
+allprojects { p ->
+    p.plugins.withId('java') {
+        p.tasks.register('compileCommandRegression', JavaCompile) {
+            source p.fileTree('src/main/java/mchorse/mclib/commands/model') { include '**/*.java' }
+            source p.fileTree('tests/commands') { include '**/*.java' }
+            classpath = p.sourceSets.main.compileClasspath
+            destinationDirectory.set(p.layout.buildDirectory.dir('command-regression/classes'))
+            javaCompiler.set(p.javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(8) })
+            options.encoding = 'UTF-8'
+        }
+        p.tasks.register('commandRegression', JavaExec) {
+            dependsOn p.tasks.named('compileCommandRegression')
+            classpath = p.files(p.layout.buildDirectory.dir('command-regression/classes')) + p.sourceSets.main.compileClasspath
+            mainClass.set('mchorse.mclib.commands.model.CommandRegression')
+            javaLauncher.set(p.javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) })
+            workingDir p.projectDir
+        }
+    }
+}

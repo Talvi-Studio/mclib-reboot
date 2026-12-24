@@ -195,7 +195,9 @@ public class ValueInt extends GenericNumberValue<Integer> implements IServerValu
             }
             else
             {
-                this.set(Integer.parseInt(value));
+                int parsed = Integer.parseInt(value);
+                if (parsed < this.min || parsed > this.max) return false;
+                this.set(parsed);
             }
 
             return true;

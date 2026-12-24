@@ -263,7 +263,6 @@ mclib.commands.mclib.help=Commande McLib qui présente une possibilité d'édite
 mclib.commands.mclib.config.help=Les sous-commandes de configuration McLib permet de gérer les options de mod des mods de McHorse.
 mclib.commands.mclib.config.print=§fCette commande renvoie la valeur actuelle de l'option de mod donnée par l'ID §7<mod.category.option>§f.
 mclib.commands.mclib.config.set=§fCette commande modifie la valeur actuelle de l'option de mod donnée par l'ID §7<mod.category.option>§f à §7<value...>§f.
-mclib.commands.cheats=La commande cheat permet d'activer/désactiver les cheats dans un monde solo.\n\nElle peut être utilisée aussi bien pour désactiver les cheats dans un monde créatif avec les commandes d'activées, par exemple si vous publiez une map aventure, que pour activer les commandes dans un monde téléchargé dans lequel les commandes cheats sont désactivées, parce que vous avez besoin d'utiliser des commandes pour une vidéo.
 
 mclib.error.config.invalid_id=§fL'identifiant de l'option de mod donné %s§f est invalide !
 mclib.error.config.invalid_format=§fLa valeur donnée %s§f pour l'option de mid d'identifiant %s§f ne peut être interprétée !

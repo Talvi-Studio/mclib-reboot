@@ -98,14 +98,25 @@ public class ValueFloat extends GenericNumberValue<Float> implements IServerValu
     @Override
     public boolean parseFromCommand(String value)
     {
+        if (value == null) return false;
+
+        final float parsed;
         try
         {
-            this.set(Float.parseFloat(value));
+            parsed = Float.parseFloat(value);
         }
-        catch (Exception e)
-        {}
+        catch (NumberFormatException e)
+        {
+            return false;
+        }
 
-        return false;
+        if (!Float.isFinite(parsed) || parsed < this.min || parsed > this.max)
+        {
+            return false;
+        }
+
+        this.set(parsed);
+        return true;
     }
 
     @Override

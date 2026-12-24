@@ -2,7 +2,7 @@ package mchorse.mclib.network.mclib.server;
 
 import mchorse.mclib.McLib;
 import mchorse.mclib.config.Config;
-import mchorse.mclib.config.ConfigManager;
+import mchorse.mclib.config.ConfigUpdateService;
 import mchorse.mclib.network.ServerMessageHandler;
 import mchorse.mclib.network.mclib.common.PacketConfigUpdate;
 import mchorse.mclib.utils.OpHelper;
@@ -19,8 +19,6 @@ public class ServerHandlerConfig extends ServerMessageHandler<PacketConfigUpdate
         }
 
         Config present = message.apply(McLib.proxy.configs.modules);
-        if (present.hasSyncable()) {
-            ConfigManager.synchronizeConfig(present.filterSyncable(), player.getServer(), null);
-        }
+        ConfigUpdateService.synchronize(present, player.getServer());
     }
 }

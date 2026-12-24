@@ -3,7 +3,6 @@ package mchorse.mclib.commands;
 import mchorse.mclib.McLib;
 import mchorse.mclib.commands.config.SubCommandConfig;
 import mchorse.mclib.commands.utils.L10n;
-import net.minecraft.command.ICommandSender;
 
 public class CommandMcLib extends SubCommandBase
 {
@@ -19,15 +18,9 @@ public class CommandMcLib extends SubCommandBase
     }
 
     @Override
-    public String getUsage(ICommandSender sender)
+    public String getDescriptionKey()
     {
         return "mclib.commands.mclib.help";
-    }
-
-    @Override
-    public String getSyntax()
-    {
-        return "";
     }
 
     @Override

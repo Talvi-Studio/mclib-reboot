@@ -3,7 +3,6 @@ package mchorse.mclib;
 import mchorse.mclib.client.gui.utils.ValueColors;
 import mchorse.mclib.client.gui.utils.keys.IKey;
 import mchorse.mclib.commands.CommandMcLib;
-import mchorse.mclib.commands.CommandCheats;
 import mchorse.mclib.commands.utils.L10n;
 import mchorse.mclib.events.RegisterPermissionsEvent;
 import mchorse.mclib.permissions.McLibPermissions;
@@ -30,7 +29,8 @@ import net.minecraftforge.common.MinecraftForge;
 import org.apache.commons.lang3.tuple.Pair;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.server.FMLServerStartingEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import mchorse.mclib.commands.model.BrigadierBridge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.BusBuilder;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -193,7 +193,7 @@ public class McLib
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::clientSetup);
-        MinecraftForge.EVENT_BUS.addListener(this::serverInit);
+        MinecraftForge.EVENT_BUS.addListener(this::registerCommands);
 
         ModLoadingContext.get().registerExtensionPoint(ExtensionPoint.DISPLAYTEST,
             () -> Pair.of(() -> "mclib-network-6", (remoteVersion, isServer) -> "mclib-network-6".equals(remoteVersion)));
@@ -218,15 +218,13 @@ public class McLib
         return true;
     }
 
-    /* Command registration is migrated to Brigadier in 0008. */
-    public void serverInit(FMLServerStartingEvent event)
+    /* Register commands for each new server dispatcher. */
+    public void registerCommands(RegisterCommandsEvent event)
     {
-        if (event.getServer().isSinglePlayer())
-        {
-            event.registerServerCommand(new CommandCheats());
-        }
-
-        event.registerServerCommand(new CommandMcLib());
+        BrigadierBridge.register(
+            event.getDispatcher(),
+            new CommandMcLib().toSpec()
+        );
     }
 
     public static void main(String[] args) throws Exception
